@@ -8,21 +8,27 @@ import { definedTermJsonLd, siteUrl } from "@/lib/jsonld";
 import { JsonLd } from "@/components/JsonLd";
 import { SpeakButton } from "@/components/AudioButtons";
 
-const REGISTER_LABEL = { SPOKEN: "Spoken", DISCUSSION: "Discussion", FORMAL: "Formal" } as const;
+const REGISTER_LABEL = {
+  SPOKEN: "Spoken",
+  DISCUSSION: "Discussion",
+  FORMAL: "Formal",
+} as const;
 
 export async function generateStaticParams() {
   const words = await getAllWordSlugs();
   return words.map((w) => ({ slug: w.slug }));
 }
 
-export async function generateMetadata(props: PageProps<"/words/[slug]">): Promise<Metadata> {
+export async function generateMetadata(
+  props: PageProps<"/words/[slug]">,
+): Promise<Metadata> {
   const { slug } = await props.params;
   const w = await getWordBySlug(slug);
   if (!w) return {};
   const title = `${w.word}: meaning, collocations and synonyms for IELTS`;
   return {
     title,
-    description: `${w.word} (${w.pos}): ${w.definition}. Collocations: ${w.seedCollocations.slice(0, 3).join(", ")}.`,
+    description: `${w.word} (${w.pos}): ${w.definition.replace(/\.?$/, ".")} ${w.seedCollocations.length ? `Collocations: ${w.seedCollocations.slice(0, 3).join(", ")}.` : `Synonyms: ${w.seedSynonyms.slice(0, 3).join(", ")}.`}`,
     alternates: { canonical: `/words/${w.slug}` },
     openGraph: { title, url: `/words/${w.slug}`, type: "article" },
   };
@@ -54,16 +60,23 @@ async function WordContent({ params }: { params: Promise<{ slug: string }> }) {
         {w.pos} · {REGISTER_LABEL[w.registerBadge]} register
       </p>
       <p className="prose-entry mt-5 max-w-[40rem] text-xl">{w.definition}</p>
+      {w.example && (
+        <blockquote className="prose-entry mt-5 max-w-[40rem] border-l-4 border-hl pl-4 text-ink-soft">
+          {w.example}
+        </blockquote>
+      )}
 
       <div className="mt-10 grid gap-8 md:grid-cols-3">
-        <section>
-          <h2 className="font-semibold">Collocations</h2>
-          <ul className="prose-entry mt-2 space-y-1">
-            {w.seedCollocations.map((c) => (
-              <li key={c}>{c}</li>
-            ))}
-          </ul>
-        </section>
+        {w.seedCollocations.length > 0 && (
+          <section>
+            <h2 className="font-semibold">Collocations</h2>
+            <ul className="prose-entry mt-2 space-y-1">
+              {w.seedCollocations.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+          </section>
+        )}
         <section>
           <h2 className="font-semibold">Synonyms</h2>
           <ul className="prose-entry mt-2 space-y-1">
@@ -78,7 +91,8 @@ async function WordContent({ params }: { params: Promise<{ slug: string }> }) {
             <ul className="prose-entry mt-2 space-y-1">
               {family.map(([k, v]) => (
                 <li key={k}>
-                  {v} <span className="font-sans text-sm text-ink-soft">({k})</span>
+                  {v}{" "}
+                  <span className="font-sans text-sm text-ink-soft">({k})</span>
                 </li>
               ))}
             </ul>
@@ -87,11 +101,17 @@ async function WordContent({ params }: { params: Promise<{ slug: string }> }) {
       </div>
 
       <div className="mt-12 rounded-xl border-2 border-dashed border-ink/30 bg-card p-6">
-        <p className="text-lg font-semibold">Reading a definition won&apos;t make you use “{w.word}” in your exam.</p>
-        <p className="mt-1 text-ink-soft">
-          Unlock it: sort it, pair it with a collocation and two synonyms, then write a sentence about your own life.
+        <p className="text-lg font-semibold">
+          Reading a definition won&apos;t make you use “{w.word}” in your exam.
         </p>
-        <Link href={`/learn/${w.slug}`} className="mt-4 inline-block rounded-lg bg-ink px-5 py-2.5 font-semibold text-white">
+        <p className="mt-1 text-ink-soft">
+          Unlock it: sort it, pair it with a collocation and two synonyms, then
+          write a sentence about your own life.
+        </p>
+        <Link
+          href={`/learn/${w.slug}`}
+          className="mt-4 inline-block rounded-lg bg-ink px-5 py-2.5 font-semibold text-white"
+        >
           Unlock “{w.word}”
         </Link>
       </div>
@@ -102,7 +122,10 @@ async function WordContent({ params }: { params: Promise<{ slug: string }> }) {
           <ul className="mt-3 flex flex-wrap gap-2">
             {related.map((r) => (
               <li key={r.slug}>
-                <Link href={`/words/${r.slug}`} className="inline-block rounded-full border border-line bg-card px-3 py-1 hover:border-ink">
+                <Link
+                  href={`/words/${r.slug}`}
+                  className="inline-block rounded-full border border-line bg-card px-3 py-1 hover:border-ink"
+                >
                   {r.word}
                 </Link>
               </li>

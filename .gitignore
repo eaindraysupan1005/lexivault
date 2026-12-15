@@ -47,3 +47,6 @@ next-env.d.ts
 /src/generated
 # agent scratch
 /.superpowers
+
+# imported datasets (loaded into the DB, not redistributed)
+/data/*.csv

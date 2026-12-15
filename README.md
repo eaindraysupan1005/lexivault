@@ -39,15 +39,22 @@ npx tsx scripts/dev-fixture.ts you@example.test
 | `NEXT_PUBLIC_SITE_URL` | yes in prod | Used for canonical URLs, sitemap and JSON-LD |
 | `RESEND_API_KEY`, `EMAIL_FROM` | yes in prod | Magic-link email. Production refuses to sign in without it |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | no | Shows "Continue with Google" when set |
+| `BUILD_CPUS` | local only | Caps build workers. Set to `2` with `prisma dev`, which accepts few connections. Leave unset on Vercel |
 | `ANTHROPIC_API_KEY` | no | Enables the AI tutor, mind maps and mind palaces (10 generations per user per day) |
 
-## Importing the Kaggle dataset
+## Importing a word dataset
 
-Put the CSV at `data/words.csv` (or pass a path) and run `npm run seed` (or `npm run seed -- path/to/file.csv`). Headers are matched case-insensitively:
+`npm run seed` always loads the 60 hand-made words in `data/words.json` first, then merges a CSV on top: `data/words.csv` if present, or a path (`npm run seed -- path/to/file.csv`). CSV files in `data/` are git-ignored, so datasets are loaded into the database but not redistributed through the repo.
 
-`Word, POS, Definition, Topic, Register (Spoken|Discussion|Formal), Collocations (a|b|c), Synonyms (a|b|c), Family (noun:x;adverb:y)`
+Headers are matched case-insensitively. Two formats are understood:
 
-Rows without a word or definition are skipped. Re-running is safe (upsert by slug). New topics also need an entry in `src/lib/topics.ts` (name, emoji, and whether they're sorted Love/Dislike or Agree/Disagree).
+- **Ours:** `Word, POS, Definition, Topic, Register, Collocations (a|b), Synonyms (a|b), Family (noun:x;adverb:y), Example`
+- **Kaggle TOEFL essential vocabulary:** `word, pos, difficulty, theme, synonyms (comma-separated), definition_en, example_sentence`. Its 77 academic themes are grouped into site topics in `src/lib/topics.ts` (`THEME_GROUPS`), difficulty 5 becomes the Formal register and 3–4 Discussion.
+
+Rules:
+- Rows without a word or definition are skipped. Re-running is safe (upsert by slug).
+- When a CSV word already exists, the existing definition, topic, register, collocations and word family are kept; the CSV only adds an example sentence and new synonyms.
+- A new topic needs an entry in `TOPICS` in `src/lib/topics.ts` (name, emoji, and whether it's sorted Love/Dislike or Agree/Disagree).
 
 ## Deploying (Vercel + Neon)
 

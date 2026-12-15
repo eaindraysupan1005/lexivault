@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapCsvRow } from "@/lib/import";
+import { mapCsvRow, mergeWord } from "@/lib/import";
 import { getTopic } from "@/lib/topics";
 
 describe("mapCsvRow", () => {
@@ -46,3 +46,86 @@ describe("topics", () => {
     expect(getTopic("nope")).toBeUndefined();
   });
 });
+
+describe("Kaggle TOEFL format", () => {
+  const row = {
+    word: "Deficit",
+    pos: "noun",
+    difficulty: "5",
+    theme: "Economics",
+    synonyms: "shortfall, shortage",
+    definition_en: "The amount by which a sum of money falls short.",
+    example_sentence: "The budget deficit must be financed by borrowing.",
+  };
+
+  it("maps its column names, splits comma lists and keeps the example", () => {
+    const r = mapCsvRow(row)!;
+    expect(r.word).toBe("deficit");
+    expect(r.definition).toBe("The amount by which a sum of money falls short.");
+    expect(r.seedSynonyms).toEqual(["shortfall", "shortage"]);
+    expect(r.example).toBe("The budget deficit must be financed by borrowing.");
+  });
+
+  it("groups academic themes into site topics", () => {
+    expect(mapCsvRow(row)!.topicTag).toBe("work");
+    expect(mapCsvRow({ ...row, theme: "Sociology" })!.topicTag).toBe("society");
+    expect(mapCsvRow({ ...row, theme: "Biology" })!.topicTag).toBe("science");
+    expect(mapCsvRow({ ...row, theme: "Law/Political Science" })!.topicTag).toBe("government");
+  });
+
+  it("maps every theme in the dataset to a real topic", () => {
+    for (const theme of DATASET_THEMES) {
+      const slug = mapCsvRow({ ...row, theme })!.topicTag;
+      expect(getTopic(slug), `${theme} -> ${slug}`).toBeDefined();
+    }
+  });
+
+  it("derives register from difficulty and normalizes part of speech", () => {
+    expect(mapCsvRow(row)!.registerBadge).toBe("FORMAL");
+    expect(mapCsvRow({ ...row, difficulty: "3" })!.registerBadge).toBe("DISCUSSION");
+    expect(mapCsvRow({ ...row, pos: "adjective" })!.pos).toBe("adj");
+    expect(mapCsvRow({ ...row, pos: "verb, noun" })!.pos).toBe("verb/noun");
+  });
+});
+
+describe("mergeWord", () => {
+  const curated = {
+    word: "sustainable",
+    slug: "sustainable",
+    pos: "adj",
+    definition: "able to continue for a long time",
+    topicTag: "environment",
+    registerBadge: "FORMAL" as const,
+    seedCollocations: ["sustainable development"],
+    seedSynonyms: ["viable"],
+    wordFamily: { noun: "sustainability" },
+  };
+  const incoming = {
+    ...curated,
+    pos: "adjective",
+    definition: "Capable of being maintained.",
+    topicTag: "science",
+    registerBadge: "DISCUSSION" as const,
+    seedCollocations: [],
+    seedSynonyms: ["viable", "renewable"],
+    wordFamily: {},
+    example: "Sustainable farming protects soil.",
+  };
+
+  it("keeps curated fields, adds the example and unions synonyms", () => {
+    const m = mergeWord(curated, incoming);
+    expect(m.definition).toBe(curated.definition);
+    expect(m.topicTag).toBe("environment");
+    expect(m.registerBadge).toBe("FORMAL");
+    expect(m.seedCollocations).toEqual(["sustainable development"]);
+    expect(m.wordFamily).toEqual({ noun: "sustainability" });
+    expect(m.seedSynonyms).toEqual(["viable", "renewable"]);
+    expect(m.example).toBe("Sustainable farming protects soil.");
+  });
+
+  it("returns the incoming word unchanged when nothing exists yet", () => {
+    expect(mergeWord(null, incoming)).toEqual(incoming);
+  });
+});
+
+const DATASET_THEMES = ["Sociology","Biology","History","Political Science","Psychology","Economics","Physics","Law","Philosophy","Environmental Science","Chemistry","Engineering","Geology","Computer Science","Art History","Linguistics","Archaeology","Astronomy","Education","Medicine","Geography","Technology","Statistics","Business","Research Methodology","Urban Planning","Criminology","Literature","Mathematics","Meteorology","Business Administration","Ecology","Agriculture","Communication Studies","Anthropology","Logic","Scientific Research","Health Sciences","Rhetoric","Public Health","Management","Religious Studies","Academia","Project Management","Materials Science","Oceanography","Agricultural Science","Military Science","Philosophy of Science","Ethics","Medicine/Biology","Arts & Literature","Pharmacology","Media Studies","Law and Ethics","Military History","Acoustics","Publishing","Neuroscience","Cybersecurity","Earth Science","Theater Arts","Culinary Arts","Maritime History","Systems Theory","Public Policy","Library Science","Business Studies","Logic and Reasoning","Architecture","Higher Education","Academic Writing","Musicology","Nutrition","Education Technology","Law/Political Science","General Academic"];
