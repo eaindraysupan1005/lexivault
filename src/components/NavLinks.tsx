@@ -10,8 +10,15 @@ const LINKS = [
   { href: "/studio", label: "Studio" },
 ];
 
-export function NavLinks() {
-  const path = usePathname();
+export function NavLinks(props: { static?: boolean }) {
+  return props.static ? <NavList path="" /> : <ActiveNav />;
+}
+
+function ActiveNav() {
+  return <NavList path={usePathname()} />;
+}
+
+function NavList({ path }: { path: string }) {
   return (
     <nav aria-label="Main" className="order-last flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto">
       {LINKS.map((l) => {

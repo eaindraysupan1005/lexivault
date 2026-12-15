@@ -30,7 +30,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <header className="border-b border-line bg-card">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3">
           <Logo href="/app" />
-          <NavLinks />
+          <Suspense fallback={<NavLinks static />}>
+            <NavLinks />
+          </Suspense>
           <div className="ml-auto flex items-center gap-4">
             <Suspense>
               <Streak />
