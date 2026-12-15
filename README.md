@@ -21,7 +21,7 @@ npm run seed                                # load data/words.json (60 sample wo
 npm run dev
 ```
 
-Open http://localhost:3000, sign in with any email: **without `RESEND_API_KEY` the magic link is printed in the terminal**.
+Open http://localhost:3000 and create an account at `/signup` with an email and password. (The email-link option also works locally: **without `RESEND_API_KEY` the magic link is printed in the terminal**.)
 
 Dev-only helper to give a test account 6 learned words (to try quizzes and the studio):
 
@@ -37,7 +37,7 @@ npx tsx scripts/dev-fixture.ts you@example.test
 | `DATABASE_POOL_MAX` | no | Connection pool size, default 10. Use `1` with `prisma dev` |
 | `AUTH_SECRET` | yes | Also signs quizzes |
 | `NEXT_PUBLIC_SITE_URL` | yes in prod | Used for canonical URLs, sitemap and JSON-LD |
-| `RESEND_API_KEY`, `EMAIL_FROM` | yes in prod | Magic-link email. Production refuses to sign in without it |
+| `RESEND_API_KEY`, `EMAIL_FROM` | no | Magic-link email. Without them, production hides the email-link option and people use email + password |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | no | Shows "Continue with Google" when set |
 | `BUILD_CPUS` | local only | Caps build workers. Set to `2` with `prisma dev`, which accepts few connections. Leave unset on Vercel |
 | `ANTHROPIC_API_KEY` | no | Enables the AI tutor, mind maps and mind palaces (10 generations per user per day) |
@@ -55,6 +55,19 @@ Rules:
 - Rows without a word or definition are skipped. Re-running is safe (upsert by slug).
 - When a CSV word already exists, the existing definition, topic, register, collocations and word family are kept; the CSV only adds an example sentence and new synonyms.
 - A new topic needs an entry in `TOPICS` in `src/lib/topics.ts` (name, emoji, and whether it's sorted Love/Dislike or Agree/Disagree).
+
+## Accounts and passwords
+
+People sign up at `/signup` with an email and a password (8–72 characters, stored as a bcrypt hash). Google sign-in also shows when it's configured. Sessions are signed cookies (JWT).
+
+There is no "forgot password" page yet. To reset someone's password, run against the right database (`DATABASE_URL`):
+
+```bash
+npx tsx scripts/reset-password.ts someone@example.com            # generates a new password and prints it
+npx tsx scripts/reset-password.ts someone@example.com "new-pass" # or set one yourself
+```
+
+This also gives a password to an account first made with Google or an email link. Sign-up refuses an email that already has an account, so nobody can claim it.
 
 ## Deploying (Vercel + Neon)
 

@@ -1,44 +1,61 @@
 import NextAuth from "next-auth";
 import type { Provider } from "next-auth/providers";
+import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import Resend from "next-auth/providers/resend";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/db";
+import { credentialsSchema, verifyPassword } from "@/lib/password";
 
-const providers: Provider[] = [];
+export const googleEnabled = Boolean(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET);
+/** Magic links need Resend in production; in development the link is printed to the terminal instead. */
+export const emailLinkEnabled = Boolean(process.env.RESEND_API_KEY) || process.env.NODE_ENV !== "production";
 
-if (process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET) providers.push(Google);
-
-providers.push(
-  Resend({
-    apiKey: process.env.RESEND_API_KEY || "dev-console",
-    from: process.env.EMAIL_FROM || "LexiVault <login@example.com>",
-    // Without an email provider configured, print the magic link so local sign-in still works.
-    ...(process.env.RESEND_API_KEY
-      ? {}
-      : {
-          sendVerificationRequest: async ({ identifier, url }: { identifier: string; url: string }) => {
-            if (process.env.NODE_ENV === "production") throw new Error("RESEND_API_KEY is not configured");
-            console.log(`\n[magic-link] ${identifier}\n${url}\n`);
-          },
-        }),
+const providers: Provider[] = [
+  Credentials({
+    id: "password",
+    credentials: { email: {}, password: {} },
+    async authorize(input) {
+      const parsed = credentialsSchema.safeParse(input);
+      if (!parsed.success) return null;
+      const user = await prisma.user.findUnique({ where: { email: parsed.data.email } });
+      if (!user || !(await verifyPassword(parsed.data.password, user.passwordHash))) return null;
+      return { id: user.id, email: user.email, name: user.name };
+    },
   }),
-);
+];
+
+if (googleEnabled) providers.push(Google);
+
+if (emailLinkEnabled)
+  providers.push(
+    Resend({
+      apiKey: process.env.RESEND_API_KEY || "dev-console",
+      from: process.env.EMAIL_FROM || "LexiVault <login@example.com>",
+      // Without an email provider configured, print the magic link so local sign-in still works.
+      ...(process.env.RESEND_API_KEY
+        ? {}
+        : {
+            sendVerificationRequest: async ({ identifier, url }: { identifier: string; url: string }) => {
+              console.log(`\n[magic-link] ${identifier}\n${url}\n`);
+            },
+          }),
+    }),
+  );
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   // The adapter is typed against @prisma/client; the Prisma 7 generated client is compatible at runtime.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   adapter: PrismaAdapter(prisma as any),
-  session: { strategy: "database" },
+  // Password sign-in (Credentials) only works with cookie (JWT) sessions.
+  session: { strategy: "jwt" },
   providers,
   pages: { signIn: "/signin", verifyRequest: "/signin/sent", error: "/signin" },
   callbacks: {
-    session({ session, user }) {
-      session.user.id = user.id;
+    session({ session, token }) {
+      if (token.sub) session.user.id = token.sub;
       return session;
     },
   },
   trustHost: true,
 });
-
-export const googleEnabled = Boolean(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET);

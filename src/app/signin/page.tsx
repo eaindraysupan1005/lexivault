@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
-import { signIn, googleEnabled } from "@/auth";
+import { signIn, googleEnabled, emailLinkEnabled } from "@/auth";
+import { signInWithPassword } from "@/actions/auth";
 import { Logo } from "@/components/Logo";
 
 export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
@@ -17,14 +19,17 @@ async function googleSignIn() {
 
 async function ErrorNotice({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const sp = await searchParams;
-  if (sp.error)
-    return (
-      <p role="alert" className="rounded-lg bg-neg-soft px-4 py-3 text-neg">
-        That sign-in link didn&apos;t work. It may have expired. Request a new one below.
-      </p>
-    );
-  return null;
+  if (!sp.error) return null;
+  return (
+    <p role="alert" className="rounded-lg bg-neg-soft px-4 py-3 text-neg">
+      {sp.error === "CredentialsSignin"
+        ? "Wrong email or password."
+        : "That sign-in didn't work. If you used an email link, it may have expired. Try again below."}
+    </p>
+  );
 }
+
+const input = "rounded-lg border border-line bg-card px-4 py-3 text-ink";
 
 export default function SignInPage(props: PageProps<"/signin">) {
   return (
@@ -32,31 +37,41 @@ export default function SignInPage(props: PageProps<"/signin">) {
       <Logo />
       <div>
         <h1 className="text-3xl font-bold">Sign in to your vault</h1>
-        <p className="mt-2 text-ink-soft">New here? Signing in creates your free account.</p>
+        <p className="mt-2 text-ink-soft">
+          New here?{" "}
+          <Link href="/signup" className="text-ink underline underline-offset-4">
+            Create an account
+          </Link>
+        </p>
       </div>
       <Suspense>
         <ErrorNotice searchParams={props.searchParams as Promise<{ error?: string }>} />
       </Suspense>
-      <form action={emailSignIn} className="flex flex-col gap-3">
+      <form action={signInWithPassword} className="flex flex-col gap-3">
         <label htmlFor="email" className="font-medium">
           Email
         </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          required
-          autoComplete="email"
-          placeholder="you@example.com"
-          className="rounded-lg border border-line bg-card px-4 py-3 text-ink"
-        />
-        <button className="rounded-lg bg-ink px-4 py-3 font-semibold text-white hover:bg-ink/90">Email me a sign-in link</button>
+        <input id="email" name="email" type="email" required autoComplete="email" placeholder="you@example.com" className={input} />
+        <label htmlFor="password" className="font-medium">
+          Password
+        </label>
+        <input id="password" name="password" type="password" required autoComplete="current-password" className={input} />
+        <button className="rounded-lg bg-ink px-4 py-3 font-semibold text-white hover:bg-ink/90">Sign in</button>
       </form>
       {googleEnabled && (
         <form action={googleSignIn}>
           <button className="w-full rounded-lg border border-line bg-card px-4 py-3 font-semibold hover:border-ink">
             Continue with Google
           </button>
+        </form>
+      )}
+      {emailLinkEnabled && (
+        <form action={emailSignIn} className="flex flex-col gap-3 border-t border-line pt-6">
+          <label htmlFor="link-email" className="font-medium">
+            Or get a sign-in link by email
+          </label>
+          <input id="link-email" name="email" type="email" required autoComplete="email" placeholder="you@example.com" className={input} />
+          <button className="rounded-lg border border-line bg-card px-4 py-3 font-semibold hover:border-ink">Email me a sign-in link</button>
         </form>
       )}
     </main>
