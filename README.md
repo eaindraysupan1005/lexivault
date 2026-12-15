@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LexiVault
 
-## Getting Started
+Active-recall IELTS vocabulary studio. A word only enters a learner's vault after they **sort it**, pair it with **a collocation and two synonyms**, and write **a personal sentence**. Mind maps, mind palaces, weekly quizzes, flashcards and the 24-hour rescue quiz are all built from those learned words.
 
-First, run the development server:
+- Design: [`docs/superpowers/specs/2026-12-15-lexivault-mvp-design.md`](docs/superpowers/specs/2026-12-15-lexivault-mvp-design.md)
+- Build plan: [`docs/superpowers/plans/2026-12-15-lexivault-mvp.md`](docs/superpowers/plans/2026-12-15-lexivault-mvp.md)
+
+## Stack
+
+Next.js 16 (App Router, Cache Components) · Prisma 7 + PostgreSQL · Auth.js v5 (email magic link + Google) · Anthropic Claude (`claude-sonnet-5-5`) · React Flow · Tailwind CSS 4 · Vitest
+
+## Run it locally (no Docker needed)
 
 ```bash
+npm install
+npx prisma dev --name lexivault --detach   # local Postgres; prints a postgres:// URL
+cp .env.example .env                        # then set DATABASE_URL to that URL and DATABASE_POOL_MAX="1"
+npx auth secret                             # or set AUTH_SECRET yourself
+npm run db:push                             # create tables
+npm run seed                                # load data/words.json (60 sample words)
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000, sign in with any email: **without `RESEND_API_KEY` the magic link is printed in the terminal**.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Dev-only helper to give a test account 6 learned words (to try quizzes and the studio):
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npx tsx scripts/dev-fixture.ts you@example.test
+```
 
-## Learn More
+## Environment variables
 
-To learn more about Next.js, take a look at the following resources:
+| Variable | Required | Notes |
+|---|---|---|
+| `DATABASE_URL` | yes | Postgres URL (Neon in production) |
+| `DATABASE_POOL_MAX` | no | Connection pool size, default 10. Use `1` with `prisma dev` |
+| `AUTH_SECRET` | yes | Also signs quizzes |
+| `NEXT_PUBLIC_SITE_URL` | yes in prod | Used for canonical URLs, sitemap and JSON-LD |
+| `RESEND_API_KEY`, `EMAIL_FROM` | yes in prod | Magic-link email. Production refuses to sign in without it |
+| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | no | Shows "Continue with Google" when set |
+| `ANTHROPIC_API_KEY` | no | Enables the AI tutor, mind maps and mind palaces (10 generations per user per day) |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Importing the Kaggle dataset
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Put the CSV at `data/words.csv` (or pass a path) and run `npm run seed` (or `npm run seed -- path/to/file.csv`). Headers are matched case-insensitively:
 
-## Deploy on Vercel
+`Word, POS, Definition, Topic, Register (Spoken|Discussion|Formal), Collocations (a|b|c), Synonyms (a|b|c), Family (noun:x;adverb:y)`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Rows without a word or definition are skipped. Re-running is safe (upsert by slug). New topics also need an entry in `src/lib/topics.ts` (name, emoji, and whether they're sorted Love/Dislike or Agree/Disagree).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deploying (Vercel + Neon)
+
+1. Create a Neon database and set `DATABASE_URL` (pooled connection string).
+2. Set the environment variables above in Vercel.
+3. Run `npm run db:push` and `npm run seed` against the Neon URL once.
+4. Deploy. Word and topic pages are prerendered at build time and refreshed daily.
+
+## Scripts
+
+`npm run dev` · `npm run build` · `npm test` · `npm run lint` · `npm run seed` · `npm run db:push`
+
+## Layout
+
+```
+src/app/(public)   landing, /topics, /topics/[topic], /words/[slug]  (static, SEO)
+src/app/(app)      /app, /learn, /vault, /practice, /studio          (signed-in)
+src/actions        server actions (learn, vault, practice, studio, tutor)
+src/lib            domain logic (validation, quiz, streak, AI schemas, layout) — unit-tested in tests/
+prisma/            schema
+scripts/           seed + dev fixture
+```
