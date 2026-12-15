@@ -18,6 +18,7 @@
 }
 
 html {
+  color-scheme: light;
   background: var(--color-paper);
   color: var(--color-ink);
 }

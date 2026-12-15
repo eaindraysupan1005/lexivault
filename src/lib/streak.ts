@@ -1,4 +1,4 @@
-function localDay(d: Date, tz: string): string {
+export function localDay(d: Date, tz: string): string {
   let zone = tz;
   try {
     new Intl.DateTimeFormat("en-CA", { timeZone: zone });

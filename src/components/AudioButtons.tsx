@@ -1,12 +1,19 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { getRecording, saveRecording } from "@/lib/audio-store";
+
+const noop = () => () => {};
+/** Browser-capability check that is false during SSR and stable on the client. */
+function useSupports(check: () => boolean): boolean {
+  return useSyncExternalStore(noop, check, () => false);
+}
+const canSpeak = () => "speechSynthesis" in window;
+const canRecord = () => "MediaRecorder" in window && !!navigator.mediaDevices?.getUserMedia;
 
 const btn = "inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1 text-sm hover:border-ink disabled:opacity-50";
 
 export function SpeakButton({ text, label = "Listen" }: { text: string; label?: string }) {
-  const [supported, setSupported] = useState(false);
-  useEffect(() => setSupported(typeof window !== "undefined" && "speechSynthesis" in window), []);
+  const supported = useSupports(canSpeak);
   if (!supported) return null;
   return (
     <button
@@ -27,16 +34,14 @@ export function SpeakButton({ text, label = "Listen" }: { text: string; label?: 
 
 /** Record yourself saying the sentence; stored only in this browser. */
 export function RecordButton({ storageKey }: { storageKey: string }) {
-  const [supported, setSupported] = useState(false);
+  const supported = useSupports(canRecord);
   const [recording, setRecording] = useState(false);
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const recorder = useRef<MediaRecorder | null>(null);
 
   useEffect(() => {
-    const ok = typeof window !== "undefined" && "MediaRecorder" in window && !!navigator.mediaDevices?.getUserMedia;
-    setSupported(ok);
-    if (!ok) return;
+    if (!supported) return;
     let objectUrl: string | null = null;
     getRecording(storageKey)
       .then((b) => {
@@ -49,7 +54,7 @@ export function RecordButton({ storageKey }: { storageKey: string }) {
     return () => {
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [storageKey]);
+  }, [storageKey, supported]);
 
   if (!supported) return null;
 
