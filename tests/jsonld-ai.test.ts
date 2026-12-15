@@ -9,7 +9,7 @@ const word = {
   definition: "able to continue over time",
   topicTag: "environment",
 };
-const topic = { slug: "environment", name: "Environment", sortPair: "AGREE" as const, blurb: "b" };
+const topic = { slug: "environment", name: "Environment", sortPair: "AGREE" as const, blurb: "b", emoji: "x" };
 
 describe("jsonld", () => {
   it("builds DefinedTerm", () => {
