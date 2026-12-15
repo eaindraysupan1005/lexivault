@@ -70,3 +70,45 @@ describe("isoWeekKey", () => {
     expect(isoWeekKey(new Date("2026-01-01T12:00Z"))).toBe("2026-W01");
   });
 });
+
+describe("buildQuiz distractor safety (review fix)", () => {
+  it("never offers another valid synonym of the word as a wrong option", () => {
+    const item: PoolItem = {
+      wordId: "imp",
+      word: "important",
+      pos: "adj",
+      sentence: "My exams are important to me.",
+      collocation: "vitally important",
+      synonyms: ["vital", "key"],
+      seedSynonyms: ["vital", "key", "crucial", "significant"],
+      seedCollocations: ["extremely important"],
+      wordFamily: {},
+    };
+    for (let s = 1; s < 40; s++) {
+      for (const q of buildQuiz([item], 5, seeded(s)).filter((q) => q.kind === "SYNONYM")) {
+        const wrong = q.options.filter((o) => o !== q.answer).map((o) => o.toLowerCase());
+        expect(wrong).not.toContain("crucial");
+        expect(wrong).not.toContain("significant");
+      }
+    }
+  });
+
+  it("never offers a fallback collocation that contains the target word", () => {
+    const item: PoolItem = {
+      wordId: "pr",
+      word: "progress",
+      pos: "noun",
+      sentence: "I made real progress in my speaking last month.",
+      collocation: "steady progress",
+      synonyms: ["advance", "headway"],
+      seedCollocations: ["make progress"],
+      wordFamily: {},
+    };
+    for (let s = 1; s < 40; s++) {
+      for (const q of buildQuiz([item], 5, seeded(s)).filter((q) => q.kind === "COLLOCATION")) {
+        const wrong = q.options.filter((o) => o !== q.answer);
+        for (const w of wrong) expect(w.toLowerCase()).not.toContain("progress");
+      }
+    }
+  });
+});

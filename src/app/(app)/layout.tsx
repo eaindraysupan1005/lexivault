@@ -4,6 +4,7 @@ import { signOut } from "@/auth";
 import { requireUser } from "@/lib/session";
 import { Logo } from "@/components/Logo";
 import { NavLinks } from "@/components/NavLinks";
+import { TimezoneSync } from "@/components/TimezoneSync";
 
 async function doSignOut() {
   "use server";
@@ -20,8 +21,13 @@ async function Streak() {
 }
 
 async function Guard({ children }: { children: React.ReactNode }) {
-  await requireUser();
-  return <>{children}</>;
+  const user = await requireUser();
+  return (
+    <>
+      <TimezoneSync current={user.timezone} />
+      {children}
+    </>
+  );
 }
 
 export default function AppLayout({ children }: LayoutProps<"/">) {

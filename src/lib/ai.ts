@@ -2,6 +2,7 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import {
   AiFormatError,
+  assertCompleteStop,
   MIND_MAP_TOOL_SCHEMA,
   PALACE_TOOL_SCHEMA,
   parseMindMap,
@@ -25,7 +26,7 @@ function anthropic(): Anthropic {
 }
 
 /** Call the model with a single forced tool and return the tool input (raw, unvalidated). */
-async function callTool(system: string, prompt: string, tool: { name: string; description: string; input_schema: object }, maxTokens = 4000): Promise<unknown> {
+async function callTool(system: string, prompt: string, tool: { name: string; description: string; input_schema: object }, maxTokens = 8000): Promise<unknown> {
   const res = await anthropic().messages.create({
     model: AI_MODEL,
     max_tokens: maxTokens,
@@ -34,6 +35,7 @@ async function callTool(system: string, prompt: string, tool: { name: string; de
     tool_choice: { type: "tool", name: tool.name },
     messages: [{ role: "user", content: prompt }],
   });
+  assertCompleteStop(res.stop_reason);
   const block = res.content.find((b) => b.type === "tool_use");
   if (!block || block.type !== "tool_use") throw new AiFormatError("Model returned no structured output");
   return block.input;

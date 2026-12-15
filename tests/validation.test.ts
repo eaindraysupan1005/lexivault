@@ -80,3 +80,12 @@ describe("checkSentence", () => {
     ).toContain("LOOKS_LIKE_DEFINITION");
   });
 });
+
+describe("input length caps (review fix)", () => {
+  it("rejects oversized inputs", () => {
+    expect(checkSynonym("a".repeat(61), "x", []).ok).toBe(false);
+    expect(checkCollocation("sustainable " + "b".repeat(120), ["sustainable"], []).ok).toBe(false);
+    const forms = wordForms("consume", {});
+    expect(checkSentence("I consume " + "food ".repeat(90), forms, "eat").ok).toBe(false);
+  });
+});

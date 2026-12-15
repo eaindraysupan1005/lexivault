@@ -4,7 +4,7 @@ import { requireUser } from "@/lib/session";
 import { getLearnedPool } from "@/lib/pool";
 import { aiConfigured, generateMindMap, generatePalace } from "@/lib/ai";
 import { AiFormatError, cacheKey, type ArtifactType } from "@/lib/ai-schema";
-import { canUseAi, recordAiUse } from "@/lib/ai-usage";
+import { releaseAiUse, reserveAiUse } from "@/lib/ai-usage";
 
 const MIN_WORDS = 5;
 const MAX_WORDS = 20;
@@ -26,16 +26,17 @@ export async function createArtifact(type: ArtifactType, wordIds: string[], rege
   if (cached && !regenerate) return { id: cached.id };
 
   if (!aiConfigured()) return { error: "NOT_CONFIGURED" };
-  if (!(await canUseAi(user.id))) return { error: "LIMIT" };
+  const reservation = await reserveAiUse(user.id, type);
+  if (!reservation) return { error: "LIMIT" };
 
   let payload: object;
   try {
     payload = type === "MIND_MAP" ? await generateMindMap(pool) : await generatePalace(pool);
   } catch (e) {
     console.error("[studio]", e);
+    await releaseAiUse(reservation);
     return { error: e instanceof AiFormatError ? "FORMAT" : "FAILED" };
   }
-  await recordAiUse(user.id, type);
   const saved = await prisma.aiArtifact.upsert({
     where: { userId_cacheKey: { userId: user.id, cacheKey: key } },
     create: { userId: user.id, type, cacheKey: key, wordIds: ids, topicTag, payload },

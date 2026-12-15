@@ -45,6 +45,11 @@ export function cacheKey(type: ArtifactType, wordIds: string[]): string {
     .digest("hex");
 }
 
+/** A response cut off by the token limit is incomplete, so treat it as unusable output. */
+export function assertCompleteStop(stopReason: string | null | undefined): void {
+  if (stopReason === "max_tokens") throw new AiFormatError("AI output was truncated");
+}
+
 function coerce(raw: unknown): unknown {
   if (typeof raw !== "string") return raw;
   try {

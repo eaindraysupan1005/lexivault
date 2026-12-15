@@ -8,6 +8,9 @@ export type SentenceCheck = { ok: boolean; nudges: SentenceNudge[]; reason?: str
 
 export const SYNONYM_MAX_DISTANCE = 2;
 export const DEFINITION_OVERLAP_LIMIT = 0.6;
+export const MAX_SYNONYM = 60;
+export const MAX_COLLOCATION = 120;
+export const MAX_SENTENCE = 400;
 
 export function normalize(s: string): string {
   return s
@@ -68,6 +71,7 @@ function containsForm(text: string, forms: string[]): boolean {
 export function checkSynonym(input: string, word: string, seeds: string[]): Check {
   const s = normalize(input);
   if (!s) return { ok: false, verified: false, reason: "Enter a synonym." };
+  if (s.length > MAX_SYNONYM) return { ok: false, verified: false, reason: `Keep each synonym under ${MAX_SYNONYM} characters.` };
   if (s === normalize(word)) return { ok: false, verified: false, reason: "A synonym can't be the word itself." };
   const verified = seeds.some((seed) => distance(normalize(seed), s) <= SYNONYM_MAX_DISTANCE);
   return { ok: true, verified };
@@ -76,6 +80,7 @@ export function checkSynonym(input: string, word: string, seeds: string[]): Chec
 export function checkCollocation(input: string, forms: string[], seeds: string[]): Check {
   const s = normalize(input);
   if (!s) return { ok: false, verified: false, reason: "Enter a collocation." };
+  if (s.length > MAX_COLLOCATION) return { ok: false, verified: false, reason: `Keep the collocation under ${MAX_COLLOCATION} characters.` };
   if (!containsForm(s, forms)) return { ok: false, verified: false, reason: "Include the target word in your collocation." };
   const words = tokens(s);
   const partners = words.filter((w) => !forms.includes(w));
@@ -91,6 +96,7 @@ const STOP = new Set([
 ]);
 
 export function checkSentence(input: string, forms: string[], definition: string): SentenceCheck {
+  if (input.trim().length > MAX_SENTENCE) return { ok: false, nudges: [], reason: `Keep your sentence under ${MAX_SENTENCE} characters.` };
   const words = tokens(input);
   if (words.length < 3) return { ok: false, nudges: [], reason: "Write a full sentence (at least 3 words)." };
   if (!containsForm(input, forms)) return { ok: false, nudges: [], reason: "Use the target word in your sentence." };

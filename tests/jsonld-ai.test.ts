@@ -61,3 +61,11 @@ describe("ai schema", () => {
     ).toEqual([]);
   });
 });
+
+describe("truncated AI output (review fix)", () => {
+  it("treats a max_tokens stop as a format error", async () => {
+    const { assertCompleteStop } = await import("@/lib/ai-schema");
+    expect(() => assertCompleteStop("max_tokens")).toThrow(AiFormatError);
+    expect(() => assertCompleteStop("tool_use")).not.toThrow();
+  });
+});

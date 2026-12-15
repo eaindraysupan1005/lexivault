@@ -23,3 +23,14 @@ export function nextStreak(
   if (diff === 1) return { count: prev.count + 1, lastActiveAt: now };
   return { count: 1, lastActiveAt: now };
 }
+
+/** A valid IANA time zone name, or null. */
+export function normalizeTimezone(tz: string): string | null {
+  if (!tz || tz.length > 64) return null;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: tz });
+    return tz;
+  } catch {
+    return null;
+  }
+}

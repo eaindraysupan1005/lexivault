@@ -7,6 +7,8 @@ export type PoolItem = {
   synonyms: string[];
   seedCollocations: string[];
   wordFamily: Record<string, string>;
+  /** All dictionary synonyms; never offered as wrong options. */
+  seedSynonyms?: string[];
 };
 
 export type QuestionKind = "CLOZE" | "COLLOCATION" | "FAMILY" | "SYNONYM";
@@ -72,8 +74,13 @@ function makeCloze(item: PoolItem, pool: PoolItem[], rand: () => number): Omit<Q
 function makeCollocation(item: PoolItem, pool: PoolItem[], rand: () => number): Omit<QuizQuestion, "id"> | null {
   const answer = item.collocation || item.seedCollocations[0];
   if (!answer) return null;
-  const others = pool.filter((p) => p.wordId !== item.wordId).flatMap((p) => [p.collocation, ...p.seedCollocations]);
-  const options = pickOptions(answer, others, COMMON_COLLOCATIONS, rand);
+  const target = item.word.toLowerCase();
+  const others = pool
+    .filter((p) => p.wordId !== item.wordId)
+    .flatMap((p) => [p.collocation, ...p.seedCollocations])
+    .filter((c) => !c.toLowerCase().includes(target));
+  const fallback = COMMON_COLLOCATIONS.filter((c) => !c.toLowerCase().includes(target));
+  const options = pickOptions(answer, others, fallback, rand);
   if (!options) return null;
   return {
     kind: "COLLOCATION",
@@ -104,7 +111,8 @@ function makeSynonym(item: PoolItem, pool: PoolItem[], rand: () => number): Omit
   const own = item.synonyms.filter(Boolean);
   if (own.length === 0) return null;
   const answer = own[Math.floor(rand() * own.length)];
-  const ownSet = new Set(own.map((s) => s.toLowerCase()));
+  // Anything that is also a valid synonym of this word must never appear as a wrong option.
+  const ownSet = new Set([...own, ...(item.seedSynonyms ?? [])].map((s) => s.trim().toLowerCase()));
   const others = pool
     .filter((p) => p.wordId !== item.wordId)
     .flatMap((p) => [p.word, ...p.synonyms])
