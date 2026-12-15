@@ -1,0 +1,1241 @@
+[
+  {
+    "word": "nutritious",
+    "slug": "nutritious",
+    "pos": "adj",
+    "definition": "containing many of the substances needed for good health and growth",
+    "topicTag": "food",
+    "registerBadge": "DISCUSSION",
+    "seedCollocations": [
+      "highly nutritious",
+      "nutritious meal",
+      "nutritious diet"
+    ],
+    "seedSynonyms": [
+      "healthy",
+      "wholesome",
+      "nourishing"
+    ],
+    "wordFamily": {
+      "noun": "nutrition",
+      "adverb": "nutritiously"
+    }
+  },
+  {
+    "word": "cuisine",
+    "slug": "cuisine",
+    "pos": "noun",
+    "definition": "a style of cooking, especially of a particular country or region",
+    "topicTag": "food",
+    "registerBadge": "DISCUSSION",
+    "seedCollocations": [
+      "local cuisine",
+      "traditional cuisine",
+      "sample the cuisine"
+    ],
+    "seedSynonyms": [
+      "cookery",
+      "cooking",
+      "food"
+    ],
+    "wordFamily": {}
+  },
+  {
+    "word": "craving",
+    "slug": "craving",
+    "pos": "noun",
+    "definition": "a very strong desire for something, especially a particular food",
+    "topicTag": "food",
+    "registerBadge": "SPOKEN",
+    "seedCollocations": [
+      "have a craving for",
+      "sudden craving",
+      "satisfy a craving"
+    ],
+    "seedSynonyms": [
+      "desire",
+      "longing",
+      "yearning"
+    ],
+    "wordFamily": {
+      "verb": "crave"
+    }
+  },
+  {
+    "word": "bland",
+    "slug": "bland",
+    "pos": "adj",
+    "definition": "having very little flavour and not interesting",
+    "topicTag": "food",
+    "registerBadge": "SPOKEN",
+    "seedCollocations": [
+      "rather bland",
+      "bland food",
+      "taste bland"
+    ],
+    "seedSynonyms": [
+      "tasteless",
+      "flavourless",
+      "insipid"
+    ],
+    "wordFamily": {
+      "noun": "blandness",
+      "adverb": "blandly"
+    }
+  },
+  {
+    "word": "indulge",
+    "slug": "indulge",
+    "pos": "verb",
+    "definition": "to allow yourself to have something enjoyable, especially more than is good for you",
+    "topicTag": "food",
+    "registerBadge": "SPOKEN",
+    "seedCollocations": [
+      "indulge in",
+      "indulge yourself",
+      "occasionally indulge"
+    ],
+    "seedSynonyms": [
+      "treat",
+      "pamper",
+      "spoil"
+    ],
+    "wordFamily": {
+      "noun": "indulgence",
+      "adjective": "indulgent"
+    }
+  },
+  {
+    "word": "processed",
+    "slug": "processed",
+    "pos": "adj",
+    "definition": "(of food) treated with chemicals or changed industrially to keep it longer",
+    "topicTag": "food",
+    "registerBadge": "DISCUSSION",
+    "seedCollocations": [
+      "processed food",
+      "highly processed",
+      "processed meat"
+    ],
+    "seedSynonyms": [
+      "refined",
+      "manufactured",
+      "artificial"
+    ],
+    "wordFamily": {
+      "verb": "process",
+      "noun": "processing"
+    }
+  },
+  {
+    "word": "portion",
+    "slug": "portion",
+    "pos": "noun",
+    "definition": "an amount of food for one person, especially when served in a restaurant",
+    "topicTag": "food",
+    "registerBadge": "SPOKEN",
+    "seedCollocations": [
+      "generous portion",
+      "portion size",
+      "a large portion"
+    ],
+    "seedSynonyms": [
+      "serving",
+      "helping",
+      "share"
+    ],
+    "wordFamily": {}
+  },
+  {
+    "word": "savour",
+    "slug": "savour",
+    "pos": "verb",
+    "definition": "to enjoy food or an experience slowly in order to appreciate it as much as possible",
+    "topicTag": "food",
+    "registerBadge": "DISCUSSION",
+    "seedCollocations": [
+      "savour every bite",
+      "savour the moment",
+      "savour the flavour"
+    ],
+    "seedSynonyms": [
+      "relish",
+      "enjoy",
+      "appreciate"
+    ],
+    "wordFamily": {
+      "adjective": "savoury"
+    }
+  },
+  {
+    "word": "staple",
+    "slug": "staple",
+    "pos": "noun",
+    "definition": "a basic type of food that is used a lot",
+    "topicTag": "food",
+    "registerBadge": "DISCUSSION",
+    "seedCollocations": [
+      "staple food",
+      "dietary staple",
+      "a staple of"
+    ],
+    "seedSynonyms": [
+      "basic",
+      "essential",
+      "mainstay"
+    ],
+    "wordFamily": {}
+  },
+  {
+    "word": "appetising",
+    "slug": "appetising",
+    "pos": "adj",
+    "definition": "(of food) looking or smelling attractive and making you want to eat it",
+    "topicTag": "food",
+    "registerBadge": "SPOKEN",
+    "seedCollocations": [
+      "look appetising",
+      "appetising smell",
+      "highly appetising"
+    ],
+    "seedSynonyms": [
+      "tempting",
+      "mouth-watering",
+      "delicious"
+    ],
+    "wordFamily": {
+      "noun": "appetite"
+    }
+  },
+  {
+    "word": "cutting-edge",
+    "slug": "cutting-edge",
+    "pos": "adj",
+    "definition": "the newest and most advanced",
+    "topicTag": "technology",
+    "registerBadge": "DISCUSSION",
+    "seedCollocations": [
+      "cutting-edge technology",
+      "cutting-edge research",
+      "at the cutting edge of"
+    ],
+    "seedSynonyms": [
+      "advanced",
+      "innovative",
+      "state-of-the-art"
+    ],
+    "wordFamily": {}
+  },
+  {
+    "word": "addictive",
+    "slug": "addictive",
+    "pos": "adj",
+    "definition": "causing a strong need to keep doing something",
+    "topicTag": "technology",
+    "registerBadge": "SPOKEN",
+    "seedCollocations": [
+      "highly addictive",
+      "addictive game",
+      "become addictive"
+    ],
+    "seedSynonyms": [
+      "compulsive",
+      "habit-forming",
+      "compelling"
+    ],
+    "wordFamily": {
+      "noun": "addiction",
+      "verb": "addict"
+    }
+  },
+  {
+    "word": "obsolete",
+    "slug": "obsolete",
+    "pos": "adj",
+    "definition": "no longer used because something new has been invented",
+    "topicTag": "technology",
+    "registerBadge": "FORMAL",
+    "seedCollocations": [
+      "become obsolete",
+      "render obsolete",
+      "largely obsolete"
+    ],
+    "seedSynonyms": [
+      "outdated",
+      "outmoded",
+      "antiquated"
+    ],
+    "wordFamily": {
+      "noun": "obsolescence"
+    }
+  },
+  {
+    "word": "user-friendly",
+    "slug": "user-friendly",
+    "pos": "adj",
+    "definition": "easy for people to use or understand",
+    "topicTag": "technology",
+    "registerBadge": "SPOKEN",
+    "seedCollocations": [
+      "user-friendly interface",
+      "user-friendly design",
+      "extremely user-friendly"
+    ],
+    "seedSynonyms": [
+      "accessible",
+      "intuitive",
+      "straightforward"
+    ],
+    "wordFamily": {}
+  },
+  {
+    "word": "innovation",
+    "slug": "innovation",
+    "pos": "noun",
+    "definition": "a new idea, method or invention",
+    "topicTag": "technology",
+    "registerBadge": "FORMAL",
+    "seedCollocations": [
+      "technological innovation",
+      "drive innovation",
+      "encourage innovation"
+    ],
+    "seedSynonyms": [
+      "invention",
+      "breakthrough",
+      "novelty"
+    ],
+    "wordFamily": {
+      "verb": "innovate",
+      "adjective": "innovative"
+    }
+  },
+  {
+    "word": "gadget",
+    "slug": "gadget",
+    "pos": "noun",
+    "definition": "a small device or machine with a particular purpose",
+    "topicTag": "technology",
+    "registerBadge": "SPOKEN",
+    "seedCollocations": [
+      "latest gadget",
+      "handy gadget",
+      "kitchen gadget"
+    ],
+    "seedSynonyms": [
+      "device",
+      "appliance",
+      "tool"
+    ],
+    "wordFamily": {}
+  },
+  {
+    "word": "browse",
+    "slug": "browse",
+    "pos": "verb",
+    "definition": "to look through information on the internet or in a shop without a clear goal",
+    "topicTag": "technology",
+    "registerBadge": "SPOKEN",
+    "seedCollocations": [
+      "browse the internet",
+      "browse through",
+      "browse online"
+    ],
+    "seedSynonyms": [
+      "scan",
+      "skim",
+      "look through"
+    ],
+    "wordFamily": {
+      "noun": "browser"
+    }
+  },
+  {
+    "word": "privacy",
+    "slug": "privacy",
+    "pos": "noun",
+    "definition": "the right to keep your personal matters and information secret",
+    "topicTag": "technology",
+    "registerBadge": "DISCUSSION",
+    "seedCollocations": [
+      "online privacy",
+      "invade privacy",
+      "protect privacy"
+    ],
+    "seedSynonyms": [
+      "confidentiality",
+      "secrecy",
+      "seclusion"
+    ],
+    "wordFamily": {
+      "adjective": "private",
+      "adverb": "privately"
+    }
+  },
+  {
+    "word": "automate",
+    "slug": "automate",
+    "pos": "verb",
+    "definition": "to make a process operate by machines or computers instead of people",
+    "topicTag": "technology",
+    "registerBadge": "FORMAL",
+    "seedCollocations": [
+      "fully automate",
+      "automate tasks",
+      "automate the process"
+    ],
+    "seedSynonyms": [
+      "mechanise",
+      "computerise",
+      "streamline"
+    ],
+    "wordFamily": {
+      "noun": "automation",
+      "adjective": "automatic"
+    }
+  },
+  {
+    "word": "glitch",
+    "slug": "glitch",
+    "pos": "noun",
+    "definition": "a small problem that stops something from working properly",
+    "topicTag": "technology",
+    "registerBadge": "SPOKEN",
+    "seedCollocations": [
+      "technical glitch",
+      "minor glitch",
+      "software glitch"
+    ],
+    "seedSynonyms": [
+      "bug",
+      "fault",
+      "malfunction"
+    ],
+    "wordFamily": {}
+  },
+  {
+    "word": "sustainable",
+    "slug": "sustainable",
+    "pos": "adj",
+    "definition": "able to continue over a period of time without damaging the environment",
+    "topicTag": "environment",
+    "registerBadge": "FORMAL",
+    "seedCollocations": [
+      "sustainable development",
+      "sustainable energy",
+      "environmentally sustainable"
+    ],
+    "seedSynonyms": [
+      "viable",
+      "renewable",
+      "eco-friendly"
+    ],
+    "wordFamily": {
+      "noun": "sustainability",
+      "adverb": "sustainably"
+    }
+  },
+  {
+    "word": "pollution",
+    "slug": "pollution",
+    "pos": "noun",
+    "definition": "damage caused to air, water or land by harmful substances",
+    "topicTag": "environment",
+    "registerBadge": "DISCUSSION",
+    "seedCollocations": [
+      "air pollution",
+      "reduce pollution",
+      "noise pollution"
+    ],
+    "seedSynonyms": [
+      "contamination",
+      "smog",
+      "impurity"
+    ],
+    "wordFamily": {
+      "verb": "pollute",
+      "adjective": "polluted"
+    }
+  },
+  {
+    "word": "conservation",
+    "slug": "conservation",
+    "pos": "noun",
+    "definition": "the protection of plants, animals and natural areas",
+    "topicTag": "environment",
+    "registerBadge": "FORMAL",
+    "seedCollocations": [
+      "wildlife conservation",
+      "conservation efforts",
+      "energy conservation"
+    ],
+    "seedSynonyms": [
+      "preservation",
+      "protection",
+      "safeguarding"
+    ],
+    "wordFamily": {
+      "verb": "conserve"
+    }
+  },
+  {
+    "word": "deforestation",
+    "slug": "deforestation",
+    "pos": "noun",
+    "definition": "the cutting down of trees in a large area",
+    "topicTag": "environment",
+    "registerBadge": "FORMAL",
+    "seedCollocations": [
+      "tackle deforestation",
+      "rapid deforestation",
+      "cause deforestation"
+    ],
+    "seedSynonyms": [
+      "clearing",
+      "logging",
+      "tree-felling"
+    ],
+    "wordFamily": {
+      "verb": "deforest"
+    }
+  },
+  {
+    "word": "recycle",
+    "slug": "recycle",
+    "pos": "verb",
+    "definition": "to collect and treat waste so that it can be used again",
+    "topicTag": "environment",
+    "registerBadge": "SPOKEN",
+    "seedCollocations": [
+      "recycle plastic",
+      "recycle waste",
+      "encourage people to recycle"
+    ],
+    "seedSynonyms": [
+      "reuse",
+      "reprocess",
+      "reclaim"
+    ],
+    "wordFamily": {
+      "noun": "recycling",
+      "adjective": "recyclable"
+    }
+  },
+  {
+    "word": "emission",
+    "slug": "emission",
+    "pos": "noun",
+    "definition": "an amount of gas, heat or light sent out into the air",
+    "topicTag": "environment",
+    "registerBadge": "FORMAL",
+    "seedCollocations": [
+      "carbon emissions",
+      "cut emissions",
+      "greenhouse gas emissions"
+    ],
+    "seedSynonyms": [
+      "discharge",
+      "release",
+      "output"
+    ],
+    "wordFamily": {
+      "verb": "emit"
+    }
+  },
+  {
+    "word": "endangered",
+    "slug": "endangered",
+    "pos": "adj",
+    "definition": "(of a species) at risk of no longer existing",
+    "topicTag": "environment",
+    "registerBadge": "DISCUSSION",
+    "seedCollocations": [
+      "endangered species",
+      "critically endangered",
+      "protect endangered animals"
+    ],
+    "seedSynonyms": [
+      "threatened",
+      "vulnerable",
+      "at-risk"
+    ],
+    "wordFamily": {
+      "verb": "endanger"
+    }
+  },
+  {
+    "word": "disposable",
+    "slug": "disposable",
+    "pos": "adj",
+    "definition": "intended to be thrown away after use",
+    "topicTag": "environment",
+    "registerBadge": "SPOKEN",
+    "seedCollocations": [
+      "disposable plastic",
+      "disposable cups",
+      "disposable products"
+    ],
+    "seedSynonyms": [
+      "throwaway",
+      "single-use",
+      "expendable"
+    ],
+    "wordFamily": {
+      "verb": "dispose",
+      "noun": "disposal"
+    }
+  },
+  {
+    "word": "drought",
+    "slug": "drought",
+    "pos": "noun",
+    "definition": "a long period without rain",
+    "topicTag": "environment",
+    "registerBadge": "DISCUSSION",
+    "seedCollocations": [
+      "severe drought",
+      "prolonged drought",
+      "suffer from drought"
+    ],
+    "seedSynonyms": [
+      "dryness",
+      "aridity",
+      "water shortage"
+    ],
+    "wordFamily": {}
+  },
+  {
+    "word": "renewable",
+    "slug": "renewable",
+    "pos": "adj",
+    "definition": "(of energy) produced from sources that do not run out",
+    "topicTag": "environment",
+    "registerBadge": "FORMAL",
+    "seedCollocations": [
+      "renewable energy",
+      "renewable resources",
+      "switch to renewable"
+    ],
+    "seedSynonyms": [
+      "sustainable",
+      "green",
+      "inexhaustible"
+    ],
+    "wordFamily": {
+      "verb": "renew"
+    }
+  },
+  {
+    "word": "curriculum",
+    "slug": "curriculum",
+    "pos": "noun",
+    "definition": "the subjects included in a course of study at a school or college",
+    "topicTag": "education",
+    "registerBadge": "FORMAL",
+    "seedCollocations": [
+      "school curriculum",
+      "national curriculum",
+      "broaden the curriculum"
+    ],
+    "seedSynonyms": [
+      "syllabus",
+      "programme",
+      "course"
+    ],
+    "wordFamily": {
+      "adjective": "curricular"
+    }
+  },
+  {
+    "word": "cram",
+    "slug": "cram",
+    "pos": "verb",
+    "definition": "to study hard for a short time before an exam",
+    "topicTag": "education",
+    "registerBadge": "SPOKEN",
+    "seedCollocations": [
+      "cram for an exam",
+      "cram all night",
+      "cram information"
+    ],
+    "seedSynonyms": [
+      "swot",
+      "revise",
+      "study hard"
+    ],
+    "wordFamily": {}
+  },
+  {
+    "word": "rote",
+    "slug": "rote",
+    "pos": "noun",
+    "definition": "learning something by repeating it rather than understanding it",
+    "topicTag": "education",
+    "registerBadge": "DISCUSSION",
+    "seedCollocations": [
+      "rote learning",
+      "learn by rote",
+      "rote memorisation"
+    ],
+    "seedSynonyms": [
+      "repetition",
+      "memorisation",
+      "drilling"
+    ],
+    "wordFamily": {}
+  },
+  {
+    "word": "tuition",
+    "slug": "tuition",
+    "pos": "noun",
+    "definition": "teaching, especially to a small group; or the money paid for it",
+    "topicTag": "education",
+    "registerBadge": "DISCUSSION",
+    "seedCollocations": [
+      "private tuition",
+      "tuition fees",
+      "receive tuition"
+    ],
+    "seedSynonyms": [
+      "teaching",
+      "instruction",
+      "tutoring"
+    ],
+    "wordFamily": {
+      "noun": "tutor"
+    }
+  },
+  {
+    "word": "literacy",
+    "slug": "literacy",
+    "pos": "noun",
+    "definition": "the ability to read and write",
+    "topicTag": "education",
+    "registerBadge": "FORMAL",
+    "seedCollocations": [
+      "digital literacy",
+      "literacy rate",
+      "improve literacy"
+    ],
+    "seedSynonyms": [
+      "education",
+      "learning",
+      "reading ability"
+    ],
+    "wordFamily": {
+      "adjective": "literate"
+    }
+  },
+  {
+    "word": "motivated",
+    "slug": "motivated",
+    "pos": "adj",
+    "definition": "keen to do something and willing to work hard at it",
+    "topicTag": "education",
+    "registerBadge": "SPOKEN",
+    "seedCollocations": [
+      "highly motivated",
+      "stay motivated",
+      "self-motivated"
+    ],
+    "seedSynonyms": [
+      "driven",
+      "eager",
+      "enthusiastic"
+    ],
+    "wordFamily": {
+      "noun": "motivation",
+      "verb": "motivate"
+    }
+  },
+  {
+    "word": "discipline",
+    "slug": "discipline",
+    "pos": "noun",
+    "definition": "the practice of making people obey rules, or a person's self-control",
+    "topicTag": "education",
+    "registerBadge": "DISCUSSION",
+    "seedCollocations": [
+      "strict discipline",
+      "self-discipline",
+      "maintain discipline"
+    ],
+    "seedSynonyms": [
+      "control",
+      "order",
+      "self-control"
+    ],
+    "wordFamily": {
+      "adjective": "disciplined"
+    }
+  },
+  {
+    "word": "compulsory",
+    "slug": "compulsory",
+    "pos": "adj",
+    "definition": "that must be done because of a rule or law",
+    "topicTag": "education",
+    "registerBadge": "FORMAL",
+    "seedCollocations": [
+      "compulsory subject",
+      "compulsory education",
+      "make compulsory"
+    ],
+    "seedSynonyms": [
+      "mandatory",
+      "obligatory",
+      "required"
+    ],
+    "wordFamily": {
+      "adverb": "compulsorily"
+    }
+  },
+  {
+    "word": "graduate",
+    "slug": "graduate",
+    "pos": "verb",
+    "definition": "to complete a university or college degree",
+    "topicTag": "education",
+    "registerBadge": "SPOKEN",
+    "seedCollocations": [
+      "graduate from university",
+      "graduate with honours",
+      "recently graduated"
+    ],
+    "seedSynonyms": [
+      "qualify",
+      "finish",
+      "complete"
+    ],
+    "wordFamily": {
+      "noun": "graduation"
+    }
+  },
+  {
+    "word": "hands-on",
+    "slug": "hands-on",
+    "pos": "adj",
+    "definition": "involving practical experience rather than just theory",
+    "topicTag": "education",
+    "registerBadge": "SPOKEN",
+    "seedCollocations": [
+      "hands-on experience",
+      "hands-on approach",
+      "hands-on learning"
+    ],
+    "seedSynonyms": [
+      "practical",
+      "applied",
+      "experiential"
+    ],
+    "wordFamily": {}
+  },
+  {
+    "word": "itinerary",
+    "slug": "itinerary",
+    "pos": "noun",
+    "definition": "a detailed plan of a journey",
+    "topicTag": "travel",
+    "registerBadge": "DISCUSSION",
+    "seedCollocations": [
+      "plan an itinerary",
+      "tight itinerary",
+      "flexible itinerary"
+    ],
+    "seedSynonyms": [
+      "schedule",
+      "route",
+      "timetable"
+    ],
+    "wordFamily": {}
+  },
+  {
+    "word": "breathtaking",
+    "slug": "breathtaking",
+    "pos": "adj",
+    "definition": "extremely beautiful or exciting",
+    "topicTag": "travel",
+    "registerBadge": "SPOKEN",
+    "seedCollocations": [
+      "breathtaking view",
+      "breathtaking scenery",
+      "absolutely breathtaking"
+    ],
+    "seedSynonyms": [
+      "stunning",
+      "spectacular",
+      "awe-inspiring"
+    ],
+    "wordFamily": {
+      "adverb": "breathtakingly"
+    }
+  },
+  {
+    "word": "off-the-beaten-track",
+    "slug": "off-the-beaten-track",
+    "pos": "adj",
+    "definition": "far from places that many people visit",
+    "topicTag": "travel",
+    "registerBadge": "SPOKEN",
+    "seedCollocations": [
+      "off-the-beaten-track destination",
+      "go off the beaten track",
+      "off-the-beaten-track village"
+    ],
+    "seedSynonyms": [
+      "remote",
+      "secluded",
+      "isolated"
+    ],
+    "wordFamily": {}
+  },
+  {
+    "word": "wanderlust",
+    "slug": "wanderlust",
+    "pos": "noun",
+    "definition": "a strong desire to travel",
+    "topicTag": "travel",
+    "registerBadge": "SPOKEN",
+    "seedCollocations": [
+      "full of wanderlust",
+      "sense of wanderlust",
+      "satisfy my wanderlust"
+    ],
+    "seedSynonyms": [
+      "restlessness",
+      "itchy feet",
+      "travel bug"
+    ],
+    "wordFamily": {}
+  },
+  {
+    "word": "landmark",
+    "slug": "landmark",
+    "pos": "noun",
+    "definition": "a famous building or place that is easy to recognise",
+    "topicTag": "travel",
+    "registerBadge": "DISCUSSION",
+    "seedCollocations": [
+      "historic landmark",
+      "famous landmark",
+      "local landmark"
+    ],
+    "seedSynonyms": [
+      "monument",
+      "sight",
+      "attraction"
+    ],
+    "wordFamily": {}
+  },
+  {
+    "word": "touristy",
+    "slug": "touristy",
+    "pos": "adj",
+    "definition": "full of tourists or designed to attract them, often in a negative way",
+    "topicTag": "travel",
+    "registerBadge": "SPOKEN",
+    "seedCollocations": [
+      "too touristy",
+      "touristy area",
+      "a bit touristy"
+    ],
+    "seedSynonyms": [
+      "commercial",
+      "crowded",
+      "overdeveloped"
+    ],
+    "wordFamily": {
+      "noun": "tourist",
+      "noun2": "tourism"
+    }
+  },
+  {
+    "word": "souvenir",
+    "slug": "souvenir",
+    "pos": "noun",
+    "definition": "something you buy or keep to remind you of a place",
+    "topicTag": "travel",
+    "registerBadge": "SPOKEN",
+    "seedCollocations": [
+      "buy a souvenir",
+      "souvenir shop",
+      "keep as a souvenir"
+    ],
+    "seedSynonyms": [
+      "memento",
+      "keepsake",
+      "reminder"
+    ],
+    "wordFamily": {}
+  },
+  {
+    "word": "jet-lagged",
+    "slug": "jet-lagged",
+    "pos": "adj",
+    "definition": "tired and confused after a long flight across time zones",
+    "topicTag": "travel",
+    "registerBadge": "SPOKEN",
+    "seedCollocations": [
+      "feel jet-lagged",
+      "badly jet-lagged",
+      "still jet-lagged"
+    ],
+    "seedSynonyms": [
+      "exhausted",
+      "drained",
+      "weary"
+    ],
+    "wordFamily": {
+      "noun": "jet lag"
+    }
+  },
+  {
+    "word": "hospitable",
+    "slug": "hospitable",
+    "pos": "adj",
+    "definition": "friendly and welcoming to guests or visitors",
+    "topicTag": "travel",
+    "registerBadge": "DISCUSSION",
+    "seedCollocations": [
+      "extremely hospitable",
+      "hospitable locals",
+      "hospitable people"
+    ],
+    "seedSynonyms": [
+      "welcoming",
+      "friendly",
+      "generous"
+    ],
+    "wordFamily": {
+      "noun": "hospitality"
+    }
+  },
+  {
+    "word": "immerse",
+    "slug": "immerse",
+    "pos": "verb",
+    "definition": "to become completely involved in something, such as a new culture",
+    "topicTag": "travel",
+    "registerBadge": "DISCUSSION",
+    "seedCollocations": [
+      "immerse yourself in",
+      "fully immerse",
+      "immerse in the culture"
+    ],
+    "seedSynonyms": [
+      "absorb",
+      "engross",
+      "submerge"
+    ],
+    "wordFamily": {
+      "noun": "immersion",
+      "adjective": "immersive"
+    }
+  },
+  {
+    "word": "deadline",
+    "slug": "deadline",
+    "pos": "noun",
+    "definition": "a time or day by which something must be done",
+    "topicTag": "work",
+    "registerBadge": "SPOKEN",
+    "seedCollocations": [
+      "meet a deadline",
+      "tight deadline",
+      "miss a deadline"
+    ],
+    "seedSynonyms": [
+      "time limit",
+      "due date",
+      "cut-off"
+    ],
+    "wordFamily": {}
+  },
+  {
+    "word": "workload",
+    "slug": "workload",
+    "pos": "noun",
+    "definition": "the amount of work a person has to do",
+    "topicTag": "work",
+    "registerBadge": "DISCUSSION",
+    "seedCollocations": [
+      "heavy workload",
+      "manage my workload",
+      "increase the workload"
+    ],
+    "seedSynonyms": [
+      "responsibilities",
+      "duties",
+      "assignments"
+    ],
+    "wordFamily": {}
+  },
+  {
+    "word": "promotion",
+    "slug": "promotion",
+    "pos": "noun",
+    "definition": "a move to a more important job in the same organisation",
+    "topicTag": "work",
+    "registerBadge": "DISCUSSION",
+    "seedCollocations": [
+      "get a promotion",
+      "deserve a promotion",
+      "promotion prospects"
+    ],
+    "seedSynonyms": [
+      "advancement",
+      "elevation",
+      "upgrade"
+    ],
+    "wordFamily": {
+      "verb": "promote"
+    }
+  },
+  {
+    "word": "burnout",
+    "slug": "burnout",
+    "pos": "noun",
+    "definition": "extreme tiredness caused by working too hard for too long",
+    "topicTag": "work",
+    "registerBadge": "DISCUSSION",
+    "seedCollocations": [
+      "suffer from burnout",
+      "avoid burnout",
+      "risk of burnout"
+    ],
+    "seedSynonyms": [
+      "exhaustion",
+      "fatigue",
+      "breakdown"
+    ],
+    "wordFamily": {
+      "verb": "burn out"
+    }
+  },
+  {
+    "word": "flexible",
+    "slug": "flexible",
+    "pos": "adj",
+    "definition": "able to change easily; (of working hours) not fixed",
+    "topicTag": "work",
+    "registerBadge": "SPOKEN",
+    "seedCollocations": [
+      "flexible hours",
+      "flexible working",
+      "highly flexible"
+    ],
+    "seedSynonyms": [
+      "adaptable",
+      "adjustable",
+      "versatile"
+    ],
+    "wordFamily": {
+      "noun": "flexibility",
+      "adverb": "flexibly"
+    }
+  },
+  {
+    "word": "colleague",
+    "slug": "colleague",
+    "pos": "noun",
+    "definition": "a person you work with",
+    "topicTag": "work",
+    "registerBadge": "SPOKEN",
+    "seedCollocations": [
+      "close colleague",
+      "former colleague",
+      "get on with colleagues"
+    ],
+    "seedSynonyms": [
+      "co-worker",
+      "associate",
+      "teammate"
+    ],
+    "wordFamily": {}
+  },
+  {
+    "word": "commute",
+    "slug": "commute",
+    "pos": "verb",
+    "definition": "to travel regularly between home and work",
+    "topicTag": "work",
+    "registerBadge": "SPOKEN",
+    "seedCollocations": [
+      "commute to work",
+      "daily commute",
+      "long commute"
+    ],
+    "seedSynonyms": [
+      "travel",
+      "journey",
+      "shuttle"
+    ],
+    "wordFamily": {
+      "noun": "commuter"
+    }
+  },
+  {
+    "word": "remote",
+    "slug": "remote",
+    "pos": "adj",
+    "definition": "(of work) done from home or away from the office",
+    "topicTag": "work",
+    "registerBadge": "SPOKEN",
+    "seedCollocations": [
+      "work remotely",
+      "remote work",
+      "remote job"
+    ],
+    "seedSynonyms": [
+      "distant",
+      "home-based",
+      "off-site"
+    ],
+    "wordFamily": {
+      "adverb": "remotely"
+    }
+  },
+  {
+    "word": "entrepreneur",
+    "slug": "entrepreneur",
+    "pos": "noun",
+    "definition": "a person who starts their own business",
+    "topicTag": "work",
+    "registerBadge": "FORMAL",
+    "seedCollocations": [
+      "successful entrepreneur",
+      "young entrepreneur",
+      "aspiring entrepreneur"
+    ],
+    "seedSynonyms": [
+      "founder",
+      "businessperson",
+      "tycoon"
+    ],
+    "wordFamily": {
+      "adjective": "entrepreneurial"
+    }
+  },
+  {
+    "word": "rewarding",
+    "slug": "rewarding",
+    "pos": "adj",
+    "definition": "giving satisfaction that the work is useful or important",
+    "topicTag": "work",
+    "registerBadge": "SPOKEN",
+    "seedCollocations": [
+      "highly rewarding",
+      "rewarding career",
+      "financially rewarding"
+    ],
+    "seedSynonyms": [
+      "satisfying",
+      "fulfilling",
+      "worthwhile"
+    ],
+    "wordFamily": {
+      "verb": "reward",
+      "noun": "reward"
+    }
+  }
+]

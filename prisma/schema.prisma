@@ -1,0 +1,181 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum WordStatus {
+  NEW
+  SORTED
+  LEARNED
+}
+
+enum Sentiment {
+  POSITIVE
+  NEGATIVE
+  NEUTRAL
+}
+
+enum Register {
+  SPOKEN
+  DISCUSSION
+  FORMAL
+}
+
+enum ArtifactType {
+  MIND_MAP
+  MIND_PALACE
+}
+
+enum QuizType {
+  WEEKLY_MCQ
+  RESCUE_24H
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String?   @unique
+  emailVerified DateTime? @map("email_verified")
+  name          String?
+  image         String?
+  timezone      String    @default("UTC")
+  streakCount   Int       @default(0) @map("streak_count")
+  lastActiveAt  DateTime? @map("last_active_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  accounts     Account[]
+  sessions     Session[]
+  progress     UserWordProgress[]
+  artifacts    AiArtifact[]
+  aiUsage      AiUsage[]
+  quizAttempts QuizAttempt[]
+
+  @@map("users")
+}
+
+model Account {
+  userId            String  @map("user_id")
+  type              String
+  provider          String
+  providerAccountId String  @map("provider_account_id")
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  sessionToken String   @unique @map("session_token")
+  userId       String   @map("user_id")
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+  @@map("verification_tokens")
+}
+
+model Word {
+  id               String   @id @default(cuid())
+  word             String
+  slug             String   @unique
+  pos              String
+  definition       String
+  topicTag         String   @map("topic_tag")
+  registerBadge    Register @default(SPOKEN) @map("register_badge")
+  wordFamily       Json     @default("{}") @map("word_family")
+  seedSynonyms     String[] @map("seed_synonyms")
+  seedCollocations String[] @map("seed_collocations")
+
+  progress UserWordProgress[]
+
+  @@index([topicTag])
+  @@map("words")
+}
+
+model UserWordProgress {
+  id               String     @id @default(cuid())
+  userId           String     @map("user_id")
+  wordId           String     @map("word_id")
+  status           WordStatus @default(NEW)
+  sentimentBucket  Sentiment? @map("sentiment_bucket")
+  sortLabel        String?    @map("sort_label")
+  userCollocation  String?    @map("user_collocation")
+  userSynonyms     String[]   @map("user_synonyms")
+  personalSentence String?    @map("personal_sentence")
+  mnemonicNote     String?    @map("mnemonic_note")
+  nextReviewAt     DateTime?  @map("next_review_at")
+  easeFactor       Float      @default(2.5) @map("ease_factor")
+  intervalDays     Int        @default(1) @map("interval_days")
+  learnedAt        DateTime?  @map("learned_at")
+  updatedAt        DateTime   @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  word Word @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, wordId])
+  @@index([userId, status])
+  @@map("user_word_progress")
+}
+
+model AiArtifact {
+  id        String       @id @default(cuid())
+  userId    String       @map("user_id")
+  type      ArtifactType
+  topicTag  String?      @map("topic_tag")
+  wordIds   String[]     @map("word_ids")
+  cacheKey  String       @map("cache_key")
+  payload   Json
+  createdAt DateTime     @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, cacheKey])
+  @@map("ai_artifacts")
+}
+
+model AiUsage {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  kind      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("ai_usage")
+}
+
+model QuizAttempt {
+  id             String   @id @default(cuid())
+  userId         String   @map("user_id")
+  quizType       QuizType @map("quiz_type")
+  periodKey      String   @map("period_key")
+  score          Int
+  totalQuestions Int      @map("total_questions")
+  details        Json
+  completedAt    DateTime @default(now()) @map("completed_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, quizType, periodKey])
+  @@map("quiz_attempts")
+}
