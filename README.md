@@ -42,11 +42,13 @@ npx tsx scripts/dev-fixture.ts you@example.test
 | `BUILD_CPUS` | local only | Caps build workers. Set to `2` with `prisma dev`, which accepts few connections. Leave unset on Vercel |
 | `ANTHROPIC_API_KEY` | no | Enables the AI tutor, mind maps and mind palaces (10 generations per user per day) |
 | `AI_GLOBAL_DAILY_LIMIT` | no | AI calls allowed per UTC day for the whole site, default 300. Caps the Anthropic bill however many accounts exist |
-| `GRAMMAR_CHECKER` | no | Turns on the grammar check for learner sentences: `languagetool` or `claude`. Unset means no grammar check. See below |
+| `GEMINI_API_KEY` | no | Turns on the grammar check for learner sentences, using Google Gemini. Get a key in Google AI Studio. See below |
+| `GEMINI_MODEL` | no | Gemini model for the grammar check, default `gemini-3.8-flash` |
+| `GRAMMAR_CHECKER` | no | Picks the grammar checker: `gemini` (the default when `GEMINI_API_KEY` is set), `languagetool`, `claude`, or `off` |
 | `LANGUAGETOOL_URL` | with `languagetool` | Your LanguageTool server's check endpoint, e.g. `http://localhost:8010/v2/check` |
 | `LANGUAGETOOL_USERNAME`, `LANGUAGETOOL_API_KEY` | no | For LanguageTool's paid API instead of your own server |
 | `LANGUAGETOOL_LANGUAGE` | no | Default `en-GB` |
-| `GRAMMAR_DAILY_LIMIT` | no | Claude grammar checks per 24 hours for the whole site, default 1000 |
+| `GRAMMAR_DAILY_LIMIT` | no | Gemini or Claude grammar checks per 24 hours for the whole site, default 1000 |
 | `WORD_PARTNERS` | no | Set to `off` to stop looking up word partners from Datamuse |
 
 ## Grammar check and natural word partners
@@ -55,6 +57,7 @@ npx tsx scripts/dev-fixture.ts you@example.test
 
 Pick one engine with `GRAMMAR_CHECKER`:
 
+- `gemini` (the default whenever `GEMINI_API_KEY` is set): the Google Gemini API, with a key from [Google AI Studio](https://aistudio.google.com). The key is read from the environment only and sent in a request header, never in the URL. Each check is one small call that counts against the key's quota or bill; `GRAMMAR_DAILY_LIMIT` caps the site's total per 24 hours. `GEMINI_MODEL` changes the model.
 - `languagetool`: a [LanguageTool](https://languagetool.org) server. Run your own (free, open source, e.g. the `erikvl87/languagetool` Docker image, about 1 GB of memory) and set `LANGUAGETOOL_URL`, or use LanguageTool's paid API with `LANGUAGETOOL_USERNAME` and `LANGUAGETOOL_API_KEY`. The free public API at api.languagetool.org doesn't allow automated use like this, so don't point production at it.
 - `claude`: the Anthropic API with `ANTHROPIC_API_KEY`. Each check is a small paid call; `GRAMMAR_DAILY_LIMIT` caps the site's total per 24 hours. These checks don't use up a learner's 10 daily AI tutor uses.
 

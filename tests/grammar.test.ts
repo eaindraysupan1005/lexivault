@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyFix, issuesFromQuotes, parseLanguageTool, segments } from "@/lib/grammar";
+import { applyFix, issuesFromQuotes, parseGeminiGrammar, parseLanguageTool, segments } from "@/lib/grammar";
 
 const text = "I has went to the market yesterday.";
 
@@ -121,5 +121,27 @@ describe("segments", () => {
       { text: "has", issue: 0 },
       { text: " a cat", issue: null },
     ]);
+  });
+});
+
+describe("parseGeminiGrammar", () => {
+  const issue = { wrong: "has went", fix: "went", explanation: "Use the past simple.", kind: "grammar" };
+  const reply = (parts: unknown[], finishReason = "STOP") => ({ candidates: [{ finishReason, content: { role: "model", parts } }] });
+
+  it("reads the JSON answer and skips thought parts", () => {
+    const raw = reply([{ text: "thinking...", thought: true }, { text: JSON.stringify({ issues: [issue] }) }]);
+    expect(parseGeminiGrammar(raw)).toEqual({ issues: [issue] });
+  });
+
+  it("joins JSON split across parts", () => {
+    const json = JSON.stringify({ issues: [] });
+    expect(parseGeminiGrammar(reply([{ text: json.slice(0, 5) }, { text: json.slice(5) }]))).toEqual({ issues: [] });
+  });
+
+  it("throws on a cut-off, blocked or malformed answer", () => {
+    expect(() => parseGeminiGrammar(reply([{ text: '{"issues": [' }], "MAX_TOKENS"))).toThrow();
+    expect(() => parseGeminiGrammar({ promptFeedback: { blockReason: "SAFETY" } })).toThrow();
+    expect(() => parseGeminiGrammar(reply([{ text: "not json" }]))).toThrow();
+    expect(() => parseGeminiGrammar(reply([{ text: JSON.stringify({ issues: [{ ...issue, kind: "style" }] }) }]))).toThrow();
   });
 });
