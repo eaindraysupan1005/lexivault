@@ -11,12 +11,19 @@ export async function askTutor(kind: Kind, word: string, input: string): Promise
   if (!["COLLOCATION", "SYNONYM", "SENTENCE"].includes(kind) || !input.trim() || input.length > 500 || word.length > 60)
     return { ok: false, feedback: "Enter something for the tutor to check." };
   const reservation = await reserveAiUse(user.id, `TUTOR_${kind}`);
-  if (!reservation) return { ok: false, feedback: "You've used today's 10 AI checks. They reset at midnight UTC." };
+  if (!reservation.ok)
+    return {
+      ok: false,
+      feedback:
+        reservation.reason === "SITE"
+          ? "The AI tools have reached today's limit for the whole site. They reset at midnight UTC."
+          : "You've used today's 10 AI checks. They reset at midnight UTC.",
+    };
   try {
     return await tutorCheck(kind, word, input);
   } catch (e) {
     console.error("[tutor]", e);
-    await releaseAiUse(reservation);
+    await releaseAiUse(reservation.id);
     return { ok: false, feedback: "The tutor couldn't answer just now. Try again in a moment." };
   }
 }

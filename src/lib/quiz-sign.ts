@@ -2,7 +2,9 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { QuizQuestion } from "./quiz";
 
-export type SignedQuiz = { questions: QuizQuestion[]; type: "WEEKLY_MCQ" | "RESCUE_24H"; periodKey: string; sig: string };
+export type QuizKind = "WEEKLY_MCQ" | "RESCUE_24H" | "REVIEW";
+
+export type SignedQuiz = { questions: QuizQuestion[]; type: QuizKind; periodKey: string; sig: string };
 
 function mac(userId: string, type: string, periodKey: string, questions: QuizQuestion[]): string {
   const secret = process.env.AUTH_SECRET;

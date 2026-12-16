@@ -9,6 +9,7 @@ const MIN = 5;
 const MAX = 20;
 
 const ERRORS: Record<string, string> = {
+  SITE_LIMIT: "The AI tools have reached today's limit for the whole site. They reset at midnight UTC. Saved maps and palaces are still available below.",
   LIMIT: "You've used today's 10 AI generations. They reset at midnight UTC. Saved maps and palaces are still available below.",
   FORMAT: "The AI returned something we couldn't use. Nothing was saved and it didn't count towards your limit. Try again.",
   SIZE: `Pick between ${MIN} and ${MAX} words from your vault.`,

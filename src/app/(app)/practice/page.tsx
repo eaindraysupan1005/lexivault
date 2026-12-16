@@ -13,7 +13,20 @@ async function PracticeContent() {
     <>
       <h1 className="text-3xl font-bold">Practice</h1>
       <p className="mt-2 text-ink-soft">Every question is built from the words in your vault.</p>
-      <div className="mt-8 grid gap-4 md:grid-cols-3">
+      <div className="mt-8 grid gap-4 md:grid-cols-2">
+        <section className="rounded-xl border border-line bg-card p-5">
+          <h2 className="text-lg font-semibold">Review</h2>
+          <p className="mt-1 text-sm text-ink-soft">Words come back just before you&apos;d forget them: after 1 day, 3 days, a week, then longer.</p>
+          {s.dueCount > 0 ? (
+            <Link href="/practice/review" className="mt-4 inline-block rounded-lg bg-ink px-4 py-2 font-semibold text-white">
+              Review {s.dueCount} word{s.dueCount === 1 ? "" : "s"}
+            </Link>
+          ) : s.learnedCount > 0 ? (
+            <p className="mt-4 font-semibold text-pos">All caught up for today.</p>
+          ) : (
+            <p className="mt-4 text-sm text-ink-soft">Words you unlock come back here the next day.</p>
+          )}
+        </section>
         <section className="rounded-xl border border-line bg-card p-5">
           <h2 className="text-lg font-semibold">Weekly quiz</h2>
           <p className="mt-1 text-sm text-ink-soft">10 questions: fill the gap in your own sentences, collocations, word forms and synonyms.</p>

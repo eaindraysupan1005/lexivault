@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/session";
 import { touchStreak } from "@/lib/activity";
 import { nextWordSlug } from "@/lib/learn-queue";
 import { assertCanComplete } from "@/lib/progress";
+import { firstReview } from "@/lib/srs";
 import type { SortLabel } from "@/lib/topics";
 import {
   checkCollocation,
@@ -93,7 +94,7 @@ export async function completeSentence(
     data: {
       personalSentence: sentence.trim(),
       status: "LEARNED",
-      ...(wasLearned ? {} : { learnedAt: now, nextReviewAt: new Date(now.getTime() + 86_400_000) }),
+      ...(wasLearned ? {} : { learnedAt: now, ...firstReview(now) }),
     },
   });
   const streak = await touchStreak(user.id);

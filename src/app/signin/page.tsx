@@ -17,12 +17,14 @@ async function googleSignIn() {
   await signIn("google", { redirectTo: "/app" });
 }
 
-async function ErrorNotice({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+async function ErrorNotice({ searchParams }: { searchParams: Promise<{ error?: string; code?: string }> }) {
   const sp = await searchParams;
   if (!sp.error) return null;
   return (
     <p role="alert" className="rounded-lg bg-neg-soft px-4 py-3 text-neg">
-      {sp.error === "CredentialsSignin"
+      {sp.code === "rate_limited"
+        ? "Too many attempts. Wait 15 minutes and try again."
+        : sp.error === "CredentialsSignin"
         ? "Wrong email or password."
         : "That sign-in didn't work. If you used an email link, it may have expired. Try again below."}
     </p>
@@ -45,7 +47,7 @@ export default function SignInPage(props: PageProps<"/signin">) {
         </p>
       </div>
       <Suspense>
-        <ErrorNotice searchParams={props.searchParams as Promise<{ error?: string }>} />
+        <ErrorNotice searchParams={props.searchParams as Promise<{ error?: string; code?: string }>} />
       </Suspense>
       <form action={signInWithPassword} className="flex flex-col gap-3">
         <label htmlFor="email" className="font-medium">

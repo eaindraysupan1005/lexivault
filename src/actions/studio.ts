@@ -9,7 +9,7 @@ import { releaseAiUse, reserveAiUse } from "@/lib/ai-usage";
 const MIN_WORDS = 5;
 const MAX_WORDS = 20;
 
-export type CreateResult = { id: string } | { error: "LIMIT" | "FORMAT" | "SIZE" | "NOT_CONFIGURED" | "FAILED" };
+export type CreateResult = { id: string } | { error: "LIMIT" | "SITE_LIMIT" | "FORMAT" | "SIZE" | "NOT_CONFIGURED" | "FAILED" };
 
 export async function createArtifact(type: ArtifactType, wordIds: string[], regenerate = false, topicTag: string | null = null): Promise<CreateResult> {
   const user = await requireUser();
@@ -27,14 +27,14 @@ export async function createArtifact(type: ArtifactType, wordIds: string[], rege
 
   if (!aiConfigured()) return { error: "NOT_CONFIGURED" };
   const reservation = await reserveAiUse(user.id, type);
-  if (!reservation) return { error: "LIMIT" };
+  if (!reservation.ok) return { error: reservation.reason === "SITE" ? "SITE_LIMIT" : "LIMIT" };
 
   let payload: object;
   try {
     payload = type === "MIND_MAP" ? await generateMindMap(pool) : await generatePalace(pool);
   } catch (e) {
     console.error("[studio]", e);
-    await releaseAiUse(reservation);
+    await releaseAiUse(reservation.id);
     return { error: e instanceof AiFormatError ? "FORMAT" : "FAILED" };
   }
   const saved = await prisma.aiArtifact.upsert({

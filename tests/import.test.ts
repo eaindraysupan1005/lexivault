@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapCsvRow, mergeWord } from "@/lib/import";
+import { learnRank, mapCsvRow, mergeWord } from "@/lib/import";
 import { getTopic } from "@/lib/topics";
 
 describe("mapCsvRow", () => {
@@ -129,3 +129,28 @@ describe("mergeWord", () => {
 });
 
 const DATASET_THEMES = ["Sociology","Biology","History","Political Science","Psychology","Economics","Physics","Law","Philosophy","Environmental Science","Chemistry","Engineering","Geology","Computer Science","Art History","Linguistics","Archaeology","Astronomy","Education","Medicine","Geography","Technology","Statistics","Business","Research Methodology","Urban Planning","Criminology","Literature","Mathematics","Meteorology","Business Administration","Ecology","Agriculture","Communication Studies","Anthropology","Logic","Scientific Research","Health Sciences","Rhetoric","Public Health","Management","Religious Studies","Academia","Project Management","Materials Science","Oceanography","Agricultural Science","Military Science","Philosophy of Science","Ethics","Medicine/Biology","Arts & Literature","Pharmacology","Media Studies","Law and Ethics","Military History","Acoustics","Publishing","Neuroscience","Cybersecurity","Earth Science","Theater Arts","Culinary Arts","Maritime History","Systems Theory","Public Policy","Library Science","Business Studies","Logic and Reasoning","Architecture","Higher Education","Academic Writing","Musicology","Nutrition","Education Technology","Law/Political Science","General Academic"];
+
+describe("learnRank", () => {
+  it("puts hand-made words first, then unrated lists, then rated lists from easiest to hardest", () => {
+    const curated = learnRank("curated", 50);
+    const ielts = learnRank("csv", 900);
+    const easy = learnRank("csv", 999, 1);
+    const hard = learnRank("csv", 0, 5);
+    expect(curated).toBeLessThan(ielts);
+    expect(ielts).toBeLessThan(easy);
+    expect(easy).toBeLessThan(hard);
+  });
+  it("keeps the source file's order within a tier", () => {
+    expect(learnRank("csv", 3)).toBeLessThan(learnRank("csv", 4));
+  });
+});
+
+describe("difficulty", () => {
+  it("reads the TOEFL set's difficulty column", () => {
+    expect(mapCsvRow({ word: "deficit", pos: "noun", difficulty: "5", theme: "Economics", definition_en: "a shortfall" })?.difficulty).toBe(5);
+  });
+  it("ignores missing or out-of-range values", () => {
+    expect(mapCsvRow({ word: "deficit", definition: "a shortfall" })?.difficulty).toBeUndefined();
+    expect(mapCsvRow({ word: "deficit", definition: "a shortfall", difficulty: "9" })?.difficulty).toBeUndefined();
+  });
+});

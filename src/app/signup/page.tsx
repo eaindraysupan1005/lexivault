@@ -10,6 +10,7 @@ const MESSAGES: Record<string, string> = {
   exists: "An account with this email already exists. Sign in instead.",
   invalid: "Use a valid email and a password of 8–72 characters.",
   mismatch: "Passwords don't match.",
+  ratelimited: "Too many sign-ups from this network. Try again in an hour.",
 };
 
 async function ErrorNotice({ searchParams }: { searchParams: Promise<{ error?: string }> }) {

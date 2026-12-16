@@ -15,6 +15,8 @@ export type WordInput = {
   wordFamily: Record<string, string>;
   /** An example sentence from the source dataset, if it has one. */
   example?: string;
+  /** 1 (easiest) to 5, if the source dataset rates it. */
+  difficulty?: number;
 };
 
 const REGISTERS: Register[] = ["SPOKEN", "DISCUSSION", "FORMAL"];
@@ -85,6 +87,7 @@ export function mapCsvRow(row: Record<string, string>): WordInput | null {
   const definition = get("definition", "definition_en") ?? "";
   if (!word || !definition) return null;
   const example = get("example", "example_sentence");
+  const difficulty = toDifficulty(get("difficulty"));
   return {
     word,
     slug: slugify(word),
@@ -96,7 +99,26 @@ export function mapCsvRow(row: Record<string, string>): WordInput | null {
     seedSynonyms: splitList(get("synonyms")),
     wordFamily: parseFamily(get("family")),
     ...(example ? { example } : {}),
+    ...(difficulty ? { difficulty } : {}),
   };
+}
+
+function toDifficulty(v: string | undefined): number | undefined {
+  const d = Math.round(Number(v));
+  return d >= 1 && d <= 5 ? d : undefined;
+}
+
+const RANK_TIER = 100_000;
+
+/**
+ * The order new words are offered in (lower first). Hand-made words come first, then
+ * words from unrated lists such as the IELTS topic book (most useful for the exam), then
+ * rated lists such as the TOEFL set from easiest to hardest. Within a tier, the source
+ * file's own order is kept.
+ */
+export function learnRank(source: "curated" | "csv", index: number, difficulty?: number): number {
+  const tier = source === "curated" ? 0 : difficulty ? 1 + difficulty : 1;
+  return tier * RANK_TIER + Math.min(Math.max(index, 0), RANK_TIER - 1);
 }
 
 /**
@@ -119,5 +141,6 @@ export function mergeWord(existing: WordInput | null, incoming: WordInput): Word
     seedSynonyms: synonyms,
     wordFamily: Object.keys(existing.wordFamily).length ? existing.wordFamily : incoming.wordFamily,
     example: existing.example || incoming.example,
+    ...(existing.difficulty || incoming.difficulty ? { difficulty: existing.difficulty || incoming.difficulty } : {}),
   };
 }

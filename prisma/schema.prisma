@@ -33,6 +33,7 @@ enum ArtifactType {
 enum QuizType {
   WEEKLY_MCQ
   RESCUE_24H
+  REVIEW
 }
 
 model User {
@@ -106,10 +107,14 @@ model Word {
   seedSynonyms     String[] @map("seed_synonyms")
   seedCollocations String[] @map("seed_collocations")
   example          String?
+  /// 1 (easiest) to 5, when the source dataset rates it.
+  difficulty       Int?
+  /// Order new words are offered in: lower comes first (see learnRank in src/lib/import.ts).
+  learnRank        Int      @default(1000000) @map("learn_rank")
 
   progress UserWordProgress[]
 
-  @@index([topicTag])
+  @@index([topicTag, learnRank])
   @@map("words")
 }
 
@@ -135,6 +140,7 @@ model UserWordProgress {
 
   @@unique([userId, wordId])
   @@index([userId, status])
+  @@index([userId, nextReviewAt])
   @@map("user_word_progress")
 }
 
@@ -163,6 +169,7 @@ model AiUsage {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+  @@index([createdAt])
   @@map("ai_usage")
 }
 
@@ -180,4 +187,15 @@ model QuizAttempt {
 
   @@index([userId, quizType, periodKey])
   @@map("quiz_attempts")
+}
+
+/// One failed sign-in or one sign-up, counted to rate-limit abuse. Rows older than a day are pruned.
+model RateLimitHit {
+  id        String   @id @default(cuid())
+  key       String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([key, createdAt])
+  @@index([createdAt])
+  @@map("rate_limit_hits")
 }

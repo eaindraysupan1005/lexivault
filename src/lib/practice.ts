@@ -3,7 +3,8 @@ import { prisma } from "./db";
 import { getLearnedPool } from "./pool";
 import { buildQuiz, isoWeekKey } from "./quiz";
 import { localDay } from "./streak";
-import { signQuiz, type SignedQuiz } from "./quiz-sign";
+import { dueCount } from "./review";
+import { signQuiz, type QuizKind, type SignedQuiz } from "./quiz-sign";
 
 export const WEEKLY_MIN_WORDS = 5;
 export const WEEKLY_QUESTIONS = 10;
@@ -17,12 +18,14 @@ export function rescueKey(tz: string, now = new Date()) {
   return localDay(now, tz);
 }
 
-export async function attemptFor(userId: string, quizType: "WEEKLY_MCQ" | "RESCUE_24H", periodKey: string) {
+export async function attemptFor(userId: string, quizType: QuizKind, periodKey: string) {
   return prisma.quizAttempt.findFirst({ where: { userId, quizType, periodKey }, orderBy: { completedAt: "desc" } });
 }
 
 export type PracticeStatus = {
   learnedCount: number;
+  /** Learned words due for spaced-repetition review today. */
+  dueCount: number;
   weekly: { key: string; eligible: boolean; done: { score: number; total: number } | null };
   rescue: { key: string; count: number; done: boolean };
 };
@@ -31,14 +34,16 @@ export async function practiceStatus(userId: string, tz: string): Promise<Practi
   const wk = weeklyKey();
   const rk = rescueKey(tz);
   const since = new Date(Date.now() - RESCUE_WINDOW_MS);
-  const [learnedCount, rescueCount, weekly, rescue] = await Promise.all([
+  const [learnedCount, rescueCount, weekly, rescue, due] = await Promise.all([
     prisma.userWordProgress.count({ where: { userId, status: "LEARNED" } }),
     prisma.userWordProgress.count({ where: { userId, status: "LEARNED", learnedAt: { gte: since } } }),
     attemptFor(userId, "WEEKLY_MCQ", wk),
     attemptFor(userId, "RESCUE_24H", rk),
+    dueCount(userId, tz),
   ]);
   return {
     learnedCount,
+    dueCount: due,
     weekly: { key: wk, eligible: learnedCount >= WEEKLY_MIN_WORDS, done: weekly ? { score: weekly.score, total: weekly.totalQuestions } : null },
     rescue: { key: rk, count: rescueCount, done: Boolean(rescue) },
   };

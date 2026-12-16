@@ -41,10 +41,11 @@ npx tsx scripts/dev-fixture.ts you@example.test
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | no | Shows "Continue with Google" when set |
 | `BUILD_CPUS` | local only | Caps build workers. Set to `2` with `prisma dev`, which accepts few connections. Leave unset on Vercel |
 | `ANTHROPIC_API_KEY` | no | Enables the AI tutor, mind maps and mind palaces (10 generations per user per day) |
+| `AI_GLOBAL_DAILY_LIMIT` | no | AI calls allowed per UTC day for the whole site, default 300. Caps the Anthropic bill however many accounts exist |
 
 ## Importing a word dataset
 
-`npm run seed` always loads the 60 hand-made words in `data/words.json` first, then merges a CSV on top: `data/words.csv` if present, or a path (`npm run seed -- path/to/file.csv`). CSV files in `data/` are git-ignored, so datasets are loaded into the database but not redistributed through the repo.
+`npm run seed` always loads the 60 hand-made words in `data/words.json` first, then merges CSVs on top: `data/ielts.csv` and `data/words.csv` if present, or one path (`npm run seed -- path/to/file.csv`). The seed also sets each word's `learnRank`, the order Learn offers new words in: hand-made words first, then the IELTS topic list in the book's order, then the TOEFL set from easiest to hardest. Re-run it after adding a dataset. CSV files in `data/` are git-ignored, so datasets are loaded into the database but not redistributed through the repo.
 
 Headers are matched case-insensitively. Two formats are understood:
 
@@ -68,6 +69,8 @@ npx tsx scripts/reset-password.ts someone@example.com "new-pass" # or set one yo
 ```
 
 This also gives a password to an account first made with Google or an email link. Sign-up refuses an email that already has an account, so nobody can claim it.
+
+**Abuse limits** (`LIMITS` in `src/lib/rate-limit.ts`, counted in the `rate_limit_hits` table): 5 failed sign-ins per email and 30 per IP in 15 minutes; 20 sign-ups per IP per hour (high so a classroom on one network can join together). Plus the site-wide AI cap above.
 
 ## Deploying (Vercel + Neon)
 

@@ -20,7 +20,16 @@ async function DashboardContent() {
 
   return (
     <>
-      {status.rescue.count > 0 && !status.rescue.done && (
+      {status.dueCount > 0 && (
+        <Link href="/practice/review" className="mb-8 flex flex-wrap items-center gap-3 rounded-xl bg-hl px-5 py-4 font-semibold text-ink">
+          <span aria-hidden>🔁</span>
+          <span>
+            {status.dueCount} word{status.dueCount === 1 ? " is" : "s are"} due for review today. Answer one question each to keep{" "}
+            {status.dueCount === 1 ? "it" : "them"} in your memory.
+          </span>
+        </Link>
+      )}
+      {status.dueCount === 0 && status.rescue.count > 0 && !status.rescue.done && (
         <Link href="/practice/rescue" className="mb-8 flex flex-wrap items-center gap-3 rounded-xl bg-hl px-5 py-4 font-semibold text-ink">
           <span aria-hidden>⏳</span>
           <span>
