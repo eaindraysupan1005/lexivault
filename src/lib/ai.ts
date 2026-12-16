@@ -43,7 +43,8 @@ async function callTool(system: string, prompt: string, tool: { name: string; de
   return block.input;
 }
 
-const SYSTEM =
+/** Shared by every Studio engine (Claude here, Gemini in studio-ai.ts). */
+export const STUDIO_SYSTEM =
   "You are an expert IELTS Speaking vocabulary coach. You build memorable study aids from a learner's own words, collocations and personal sentences. Keep language natural, vivid and at a B2–C1 level.";
 
 function describe(items: (PoolItem & { sentiment?: string | null })[]): string {
@@ -55,19 +56,12 @@ function describe(items: (PoolItem & { sentiment?: string | null })[]): string {
     .join("\n");
 }
 
-export async function generateMindMap(items: PoolItem[]): Promise<MindMap> {
-  const raw = await callTool(
-    SYSTEM,
-    `Build a mind map from these learned words. Group them into 2-4 sub-themes (kind "theme"). Each word gets one "word" node linked to its theme, plus its collocation (kind "collocation") and synonyms (kind "synonym") linked to the word. Use short ids like t1, w1, c1, s1. Labels must be short (max 5 words).\n\nWords:\n${describe(items)}`,
-    { name: "mind_map", description: "Return the mind map graph.", input_schema: MIND_MAP_TOOL_SCHEMA },
-  );
-  return parseMindMap(raw);
+export function mindMapPrompt(items: PoolItem[]): string {
+  return `Build a mind map from these learned words. Group them into 2-4 sub-themes (kind "theme"). Each word gets one "word" node linked to its theme, plus its collocation (kind "collocation") and synonyms (kind "synonym") linked to the word. Use short ids like t1, w1, c1, s1. Labels must be short (max 5 words).\n\nWords:\n${describe(items)}`;
 }
 
-export async function generatePalace(items: (PoolItem & { sentiment: string | null })[]): Promise<Palace> {
-  const raw = await callTool(
-    SYSTEM,
-    `Build a memory palace (method of loci) for these words. Rules:
+export function palacePrompt(items: (PoolItem & { sentiment: string | null })[]): string {
+  return `Build a memory palace (method of loci) for these words. Rules:
 - POSITIVE words go in bright, warm rooms (mood "bright", e.g. a sunlit kitchen or a garden).
 - NEGATIVE words go in gloomy rooms (mood "gloomy", e.g. a rainy garage or a dusty attic).
 - NEUTRAL or unknown words go in a calm room (mood "calm", e.g. a quiet hallway).
@@ -75,9 +69,24 @@ export async function generatePalace(items: (PoolItem & { sentiment: string | nu
 - For each station, pick a concrete object in the room and write a 1-2 sentence vivid story that links the object, the word and the learner's own sentence.
 
 Words:
-${describe(items)}`,
-    { name: "memory_palace", description: "Return the memory palace.", input_schema: PALACE_TOOL_SCHEMA },
-  );
+${describe(items)}`;
+}
+
+export async function generateMindMap(items: PoolItem[]): Promise<MindMap> {
+  const raw = await callTool(STUDIO_SYSTEM, mindMapPrompt(items), {
+    name: "mind_map",
+    description: "Return the mind map graph.",
+    input_schema: MIND_MAP_TOOL_SCHEMA,
+  });
+  return parseMindMap(raw);
+}
+
+export async function generatePalace(items: (PoolItem & { sentiment: string | null })[]): Promise<Palace> {
+  const raw = await callTool(STUDIO_SYSTEM, palacePrompt(items), {
+    name: "memory_palace",
+    description: "Return the memory palace.",
+    input_schema: PALACE_TOOL_SCHEMA,
+  });
   return parsePalace(raw, items.map((i) => i.wordId));
 }
 

@@ -10,6 +10,14 @@ export class AiFormatError extends Error {
   }
 }
 
+/** The AI service is at its rate or quota limit (or overloaded) right now. Nothing was generated; try again later. */
+export class AiBusyError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "AiBusyError";
+  }
+}
+
 export const MindMapSchema = z.object({
   nodes: z
     .array(

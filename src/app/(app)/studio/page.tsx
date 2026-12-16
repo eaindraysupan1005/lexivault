@@ -4,7 +4,8 @@ import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { getLearnedPool } from "@/lib/pool";
 import { topicName } from "@/lib/topics";
-import { aiConfigured, AI_DAILY_LIMIT } from "@/lib/ai";
+import { AI_DAILY_LIMIT } from "@/lib/ai";
+import { studioConfigured } from "@/lib/studio-ai";
 import { aiUsesToday } from "@/lib/ai-usage";
 import { PageSuspense } from "@/components/PageSuspense";
 import { WordPicker } from "@/components/WordPicker";
@@ -18,7 +19,7 @@ async function StudioContent() {
     prisma.aiArtifact.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, select: { id: true, type: true, wordIds: true, topicTag: true, createdAt: true } }),
     aiUsesToday(user.id),
   ]);
-  const enabled = aiConfigured();
+  const enabled = studioConfigured();
 
   return (
     <>
@@ -31,7 +32,7 @@ async function StudioContent() {
 
       <div className="mt-6">
         {!enabled ? (
-          <p className="rounded-xl border border-line bg-card p-5">AI generation isn&apos;t set up on this site yet. Add an Anthropic API key to enable it.</p>
+          <p className="rounded-xl border border-line bg-card p-5">AI generation isn&apos;t set up on this site yet. Add a Gemini API key (GEMINI_API_KEY) to enable it.</p>
         ) : pool.length < 5 ? (
           <div className="rounded-xl border-2 border-dashed border-line p-6">
             <p className="font-semibold">You need at least 5 words in your vault to build a map or palace.</p>
