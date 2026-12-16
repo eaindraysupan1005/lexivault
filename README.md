@@ -42,6 +42,27 @@ npx tsx scripts/dev-fixture.ts you@example.test
 | `BUILD_CPUS` | local only | Caps build workers. Set to `2` with `prisma dev`, which accepts few connections. Leave unset on Vercel |
 | `ANTHROPIC_API_KEY` | no | Enables the AI tutor, mind maps and mind palaces (10 generations per user per day) |
 | `AI_GLOBAL_DAILY_LIMIT` | no | AI calls allowed per UTC day for the whole site, default 300. Caps the Anthropic bill however many accounts exist |
+| `GRAMMAR_CHECKER` | no | Turns on the grammar check for learner sentences: `languagetool` or `claude`. Unset means no grammar check. See below |
+| `LANGUAGETOOL_URL` | with `languagetool` | Your LanguageTool server's check endpoint, e.g. `http://localhost:8010/v2/check` |
+| `LANGUAGETOOL_USERNAME`, `LANGUAGETOOL_API_KEY` | no | For LanguageTool's paid API instead of your own server |
+| `LANGUAGETOOL_LANGUAGE` | no | Default `en-GB` |
+| `GRAMMAR_DAILY_LIMIT` | no | Claude grammar checks per 24 hours for the whole site, default 1000 |
+| `WORD_PARTNERS` | no | Set to `off` to stop looking up word partners from Datamuse |
+
+## Grammar check and natural word partners
+
+**Grammar check.** When someone presses "Add to my vault", their sentence is checked for grammar, spelling and punctuation before it's saved. Mistakes are underlined with a short explanation and one-tap fixes; the learner can also keep the sentence as it is. Style advice and British/American spelling differences are not flagged. If the checker is off, busy or unreachable, the sentence is saved as before. Each account gets 30 checks per 10 minutes (`LIMITS.grammarUser`).
+
+Pick one engine with `GRAMMAR_CHECKER`:
+
+- `languagetool`: a [LanguageTool](https://languagetool.org) server. Run your own (free, open source, e.g. the `erikvl87/languagetool` Docker image, about 1 GB of memory) and set `LANGUAGETOOL_URL`, or use LanguageTool's paid API with `LANGUAGETOOL_USERNAME` and `LANGUAGETOOL_API_KEY`. The free public API at api.languagetool.org doesn't allow automated use like this, so don't point production at it.
+- `claude`: the Anthropic API with `ANTHROPIC_API_KEY`. Each check is a small paid call; `GRAMMAR_DAILY_LIMIT` caps the site's total per 24 hours. These checks don't use up a learner's 10 daily AI tutor uses.
+
+Sentences go to whichever service you choose, so mention it in your privacy notice.
+
+**Natural word partners.** Step 2 ("Pair it") checks the learner's word partner against real English, not only the hand-made list. LexiVault asks the free [Datamuse API](https://www.datamuse.com/api/) which words most often come right before and right after the word in Google Books Ngrams (`src/lib/partners.ts`, `src/lib/partners-source.ts`). A partner that matches gets a "natural partner" tick; one that doesn't shows the common partners as tappable suggestions. Results are cached per word for weeks. If Datamuse can't be reached, the hand-made collocations are used as before. Datamuse is free without a key up to 100,000 requests a day until February 1, 2027, when it starts requiring an API key. Word partner data: Datamuse API.
+
+Known limit: a verb that comes before an article ("**make** an impact") isn't recognised, because the corpus pairs only words that sit side by side. Those still save, with the "ask the tutor" option.
 
 ## Importing a word dataset
 

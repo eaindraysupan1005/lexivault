@@ -13,6 +13,8 @@ export const LIMITS = {
   signinIp: { max: 30, windowMs: 15 * MINUTE },
   /** New accounts from one IP. High on purpose: a classroom shares one IP. */
   signupIp: { max: 20, windowMs: 60 * MINUTE },
+  /** Grammar checks of learner sentences for one account (see src/lib/grammar-check.ts). */
+  grammarUser: { max: 30, windowMs: 10 * MINUTE },
 } satisfies Record<string, Limit>;
 
 /**
@@ -34,6 +36,6 @@ export async function isLimited(key: string, limit: Limit): Promise<boolean> {
 
 export async function recordHit(key: string): Promise<void> {
   await prisma.rateLimitHit.create({ data: { key } });
-  // Every window is at most an hour, so anything older than a day can go.
+  // Every window is at most a day, so anything older than a day can go.
   await prisma.rateLimitHit.deleteMany({ where: { createdAt: { lt: new Date(Date.now() - 24 * 60 * MINUTE) } } });
 }

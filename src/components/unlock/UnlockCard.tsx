@@ -4,7 +4,9 @@ import { useMemo, useRef, useState, useTransition } from "react";
 import { completeSentence, saveRecall, sortWord } from "@/actions/learn";
 import { askTutor } from "@/actions/tutor";
 import type { SortLabel } from "@/lib/topics";
-import { checkCollocation, checkSentence, checkSynonym, normalize, wordForms, type SentenceNudge } from "@/lib/validation";
+import { checkCollocation, checkSentence, checkSynonym, normalize, wordForms, type CollocationCheck, type SentenceNudge } from "@/lib/validation";
+import { applyFix, segments, type GrammarReport } from "@/lib/grammar";
+import type { WordPartners } from "@/lib/partners";
 import { RecordButton, SpeakButton } from "@/components/AudioButtons";
 
 type WordData = {
@@ -36,11 +38,14 @@ type Props = {
   labels: Labels;
   sortQuestion: string;
   chips: string[];
+  partners: WordPartners;
   aiEnabled: boolean;
   progress: Progress;
 };
 
 const STEP_NAMES = ["Sort it", "Pair it", "Make it yours"];
+
+type CompleteResult = { streak: number; nextSlug: string | null; grammarChecked: boolean };
 const NUDGE_TEXT: Record<SentenceNudge, string> = {
   NO_PERSONAL: "This doesn't sound like it's about you. Sentences about your own life (with “I”, “my” or “we”) are much easier to remember and use in the exam.",
   LOOKS_LIKE_DEFINITION: "This is very close to the dictionary definition. Try describing a real moment from your life instead.",
@@ -53,10 +58,10 @@ function initialStep(p: Progress): number {
   return 1;
 }
 
-export function UnlockCard({ word, userId, labels, sortQuestion, chips, aiEnabled, progress }: Props) {
+export function UnlockCard({ word, userId, labels, sortQuestion, chips, partners, aiEnabled, progress }: Props) {
   const [step, setStep] = useState(initialStep(progress));
   const [alreadyLearned] = useState(progress?.status === "LEARNED");
-  const [result, setResult] = useState<{ streak: number; nextSlug: string | null } | null>(null);
+  const [result, setResult] = useState<CompleteResult | null>(null);
   const [collocation, setCollocation] = useState(progress?.userCollocation ?? "");
   const [sentence, setSentence] = useState(progress?.personalSentence ?? "");
 
@@ -98,6 +103,7 @@ export function UnlockCard({ word, userId, labels, sortQuestion, chips, aiEnable
             <RecallStep
               word={word}
               chips={chips}
+              partners={partners}
               aiEnabled={aiEnabled}
               initial={{ collocation, synonyms: [progress?.userSynonyms[0] ?? "", progress?.userSynonyms[1] ?? ""] }}
               onDone={(c) => {
@@ -230,15 +236,29 @@ function Badge({ verified }: { verified: boolean | null }) {
   );
 }
 
+function PartnerBadge({ check }: { check: CollocationCheck | null }) {
+  if (!check) return null;
+  if (!check.ok) return <span className="text-xs text-neg">{check.reason}</span>;
+  if (check.source === "corpus") return <span className="text-xs font-semibold text-pos">✓ A natural partner: people often use these words together</span>;
+  if (check.verified) return <span className="text-xs font-semibold text-pos">✓ Matches a common usage</span>;
+  return (
+    <span className="text-xs text-ink-soft">
+      We didn&apos;t find this pairing in common English. It may still be right; check the natural partners below or ask the tutor.
+    </span>
+  );
+}
+
 function RecallStep({
   word,
   chips,
+  partners,
   aiEnabled,
   initial,
   onDone,
 }: {
   word: WordData;
   chips: string[];
+  partners: WordPartners;
   aiEnabled: boolean;
   initial: { collocation: string; synonyms: [string, string] };
   onDone: (collocation: string) => void;
@@ -247,10 +267,11 @@ function RecallStep({
   const [collocation, setCollocation] = useState(initial.collocation);
   const [syn, setSyn] = useState<[string, string]>(initial.synonyms);
   const [chipMode, setChipMode] = useState(false);
+  const [showPartners, setShowPartners] = useState(false);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
 
-  const colCheck = collocation.trim() ? checkCollocation(collocation, forms, word.seedCollocations) : null;
+  const colCheck = collocation.trim() ? checkCollocation(collocation, forms, word.seedCollocations, partners.lists) : null;
   const synChecks = syn.map((s) => (s.trim() ? checkSynonym(s, word.word, word.seedSynonyms) : null));
 
   function toggleChip(c: string) {
@@ -294,9 +315,42 @@ function RecallStep({
           placeholder={`… ${word.word} …`}
         />
         <div className="mt-1 flex flex-col gap-1">
-          {colCheck && !colCheck.ok ? <span className="text-xs text-neg">{colCheck.reason}</span> : <Badge verified={colCheck ? colCheck.verified : null} />}
+          <PartnerBadge check={colCheck} />
           {colCheck?.ok && !colCheck.verified && <TutorButton kind="COLLOCATION" word={word.word} input={collocation} enabled={aiEnabled} />}
         </div>
+        {partners.suggestions.length > 0 && (
+          <div className="mt-3">
+            <button
+              type="button"
+              aria-expanded={showPartners || (colCheck?.ok === true && !colCheck.verified)}
+              onClick={() => setShowPartners((v) => !v)}
+              className="text-sm text-ink-soft underline underline-offset-4 hover:text-ink"
+            >
+              {showPartners ? "Hide natural partners" : "Need ideas? See natural partners"}
+            </button>
+            {(showPartners || (colCheck?.ok === true && !colCheck.verified)) && (
+              <div className="mt-2">
+                <p className="text-xs text-ink-soft">Words people often use with “{word.word}”. Tap one to use it, then make it your own.</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {partners.suggestions.map((p) => {
+                    const on = normalize(collocation) === normalize(p);
+                    return (
+                      <button
+                        type="button"
+                        key={p}
+                        aria-pressed={on}
+                        onClick={() => setCollocation(p)}
+                        className={`rounded-full border px-3 py-1.5 text-sm ${on ? "border-ink bg-ink text-white" : "border-line bg-paper hover:border-ink"}`}
+                      >
+                        {p}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       <fieldset>
@@ -379,11 +433,13 @@ function SentenceStep({
   aiEnabled: boolean;
   initial: string;
   onBack: () => void;
-  onDone: (sentence: string, r: { streak: number; nextSlug: string | null }) => void;
+  onDone: (sentence: string, r: CompleteResult) => void;
 }) {
   const forms = useMemo(() => wordForms(word.word, word.wordFamily), [word]);
   const [sentence, setSentence] = useState(initial);
   const [nudges, setNudges] = useState<SentenceNudge[]>([]);
+  const [grammar, setGrammar] = useState<GrammarReport | null>(null);
+  const [fixedCount, setFixedCount] = useState(0);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
   const live = sentence.trim() ? checkSentence(sentence, forms, word.definition) : null;
@@ -392,9 +448,12 @@ function SentenceStep({
     setError("");
     start(async () => {
       const r = await completeSentence(word.id, sentence, keepAnyway);
-      if (r.ok) onDone(sentence, { streak: r.streak, nextSlug: r.nextSlug });
-      else if (r.nudges?.length) setNudges(r.nudges);
-      else setError(r.reason);
+      if (r.ok) onDone(sentence.trim(), { streak: r.streak, nextSlug: r.nextSlug, grammarChecked: r.grammarChecked });
+      else if (r.nudges?.length || r.grammar?.issues.length) {
+        setNudges(r.nudges ?? []);
+        setGrammar(r.grammar?.issues.length ? r.grammar : null);
+        setFixedCount(0);
+      } else setError(r.reason);
     });
   }
 
@@ -412,6 +471,7 @@ function SentenceStep({
         onChange={(e) => {
           setSentence(e.target.value);
           setNudges([]);
+          setGrammar(null);
         }}
         rows={3}
         className="prose-entry mt-3 w-full rounded-lg border border-line bg-paper px-4 py-3 text-lg"
@@ -419,13 +479,33 @@ function SentenceStep({
       />
       {live && !live.ok && <p className="mt-1 text-xs text-neg">{live.reason}</p>}
 
-      {nudges.length > 0 && (
+      {grammar && grammar.issues.length > 0 && (
+        <GrammarPanel
+          report={grammar}
+          onFix={(index, value) => {
+            const next = applyFix(grammar, index, value);
+            setSentence(next.text);
+            setGrammar(next);
+            setFixedCount((n) => n + 1);
+          }}
+        />
+      )}
+      {grammar && grammar.issues.length === 0 && fixedCount > 0 && nudges.length === 0 && (
+        <p role="status" className="mt-4 rounded-lg bg-pos-soft px-4 py-3 text-sm text-pos">
+          All fixed. Press “Add to my vault” to save it.
+        </p>
+      )}
+
+      {(nudges.length > 0 || (grammar && grammar.issues.length > 0)) && (
         <div role="status" className="mt-4 rounded-lg bg-hl-soft p-4">
           {nudges.map((n) => (
             <p key={n} className="text-sm">
               {NUDGE_TEXT[n]}
             </p>
           ))}
+          {grammar && grammar.issues.length > 0 && nudges.length === 0 && (
+            <p className="text-sm">Fix the mistakes above, or keep your sentence if you&apos;re sure it&apos;s right.</p>
+          )}
           <div className="mt-3 flex flex-wrap gap-3">
             <button onClick={() => document.getElementById("sentence")?.focus()} className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white">
               Edit my sentence
@@ -464,7 +544,7 @@ function Done({
   word: WordData;
   userId: string;
   sentence: string;
-  result: { streak: number; nextSlug: string | null } | null;
+  result: CompleteResult | null;
   alreadyLearned: boolean;
 }) {
   return (
@@ -472,6 +552,7 @@ function Done({
       <p className="text-xl font-semibold">{alreadyLearned ? "This word is already in your vault." : "Unlocked. It's in your vault now."}</p>
       {result && <p className="mt-1 text-ink-soft">🔥 {result.streak}-day streak</p>}
       {sentence && <blockquote className="prose-entry mt-4 border-l-4 border-hl pl-4 text-lg">{sentence}</blockquote>}
+      {result?.grammarChecked && <p className="mt-2 text-sm font-medium text-pos">✓ Grammar checked: no mistakes found</p>}
       <div className="mt-4 flex flex-wrap gap-2">
         <SpeakButton text={sentence} label="Hear my sentence" />
         <RecordButton storageKey={`${userId}:${word.id}`} />
@@ -486,6 +567,54 @@ function Done({
           Open my vault
         </Link>
       </div>
+    </div>
+  );
+}
+
+const KIND_LABEL = { grammar: "Grammar", spelling: "Spelling", punctuation: "Punctuation" } as const;
+
+function GrammarPanel({ report, onFix }: { report: GrammarReport; onFix: (index: number, value: string) => void }) {
+  const n = report.issues.length;
+  return (
+    <div role="status" className="mt-4 rounded-lg border border-neg/40 bg-neg-soft/40 p-4">
+      <p className="text-sm font-semibold">
+        {n === 1 ? "We found 1 thing to fix" : `We found ${n} things to fix`}
+      </p>
+      <p className="prose-entry mt-2 text-lg">
+        {segments(report).map((seg, i) =>
+          seg.issue === null ? (
+            <span key={i}>{seg.text}</span>
+          ) : (
+            <mark key={i} className="rounded bg-transparent text-neg underline decoration-neg decoration-wavy underline-offset-4">
+              {seg.text}
+            </mark>
+          ),
+        )}
+      </p>
+      <ul className="mt-3 space-y-3">
+        {report.issues.map((issue, i) => {
+          const wrong = report.text.slice(issue.offset, issue.offset + issue.length);
+          return (
+            <li key={`${issue.offset}-${i}`} className="text-sm">
+              <span className="font-semibold">{KIND_LABEL[issue.kind]}:</span> {issue.message}
+              {issue.replacements.length > 0 && (
+                <span className="mt-1.5 flex flex-wrap gap-2">
+                  {issue.replacements.map((r) => (
+                    <button
+                      type="button"
+                      key={r}
+                      onClick={() => onFix(i, r)}
+                      className="rounded-full border border-ink bg-paper px-3 py-1 text-sm hover:bg-ink hover:text-white"
+                    >
+                      Change “{wrong}” to “{r}”
+                    </button>
+                  ))}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

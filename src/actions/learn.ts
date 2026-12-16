@@ -6,6 +6,9 @@ import { touchStreak } from "@/lib/activity";
 import { nextWordSlug } from "@/lib/learn-queue";
 import { assertCanComplete } from "@/lib/progress";
 import { firstReview } from "@/lib/srs";
+import { checkGrammar } from "@/lib/grammar-check";
+import type { GrammarReport } from "@/lib/grammar";
+import { getPartnerLists } from "@/lib/partners-source";
 import type { SortLabel } from "@/lib/topics";
 import {
   checkCollocation,
@@ -19,7 +22,9 @@ import {
 
 const LABELS: SortLabel[] = ["LOVE_IT", "DISLIKE_IT", "AGREE", "DISAGREE", "NEUTRAL"];
 
-export type ActionResult<T = object> = ({ ok: true } & T) | { ok: false; reason: string; nudges?: SentenceNudge[] };
+export type ActionResult<T = object> =
+  | ({ ok: true } & T)
+  | { ok: false; reason: string; nudges?: SentenceNudge[]; grammar?: GrammarReport };
 
 async function getWord(wordId: string) {
   const w = await prisma.word.findUnique({ where: { id: wordId } });
@@ -54,7 +59,7 @@ export async function saveRecall(
   if (!progress || progress.status === "NEW") return { ok: false, reason: "Sort the word first." };
 
   const forms = wordForms(w.word, w.family);
-  const col = checkCollocation(input.collocation, forms, w.seedCollocations);
+  const col = checkCollocation(input.collocation, forms, w.seedCollocations, await getPartnerLists(w.word, w.pos));
   if (!col.ok) return { ok: false, reason: col.reason! };
   const [a, b] = input.synonyms.map((s) => s ?? "");
   const sa = checkSynonym(a, w.word, w.seedSynonyms);
@@ -74,7 +79,7 @@ export async function completeSentence(
   wordId: string,
   sentence: string,
   keepAnyway: boolean,
-): Promise<ActionResult<{ streak: number; nextSlug: string | null }>> {
+): Promise<ActionResult<{ streak: number; nextSlug: string | null; grammarChecked: boolean }>> {
   const user = await requireUser();
   const w = await getWord(wordId);
   const progress = await prisma.userWordProgress.findUnique({ where: { userId_wordId: { userId: user.id, wordId } } });
@@ -85,7 +90,15 @@ export async function completeSentence(
   }
   const check = checkSentence(sentence, wordForms(w.word, w.family), w.definition);
   if (!check.ok) return { ok: false, reason: check.reason! };
-  if (check.nudges.length > 0 && !keepAnyway) return { ok: false, reason: "", nudges: check.nudges };
+  // Grammar is checked before saving unless the learner chose to keep their sentence as it is.
+  // An unavailable checker (not set up, limit reached, network error) never blocks saving.
+  let grammarChecked = false;
+  if (!keepAnyway) {
+    const grammar = await checkGrammar(user.id, sentence.trim());
+    grammarChecked = grammar.status === "checked";
+    const report = grammar.status === "checked" && grammar.report.issues.length > 0 ? grammar.report : undefined;
+    if (check.nudges.length > 0 || report) return { ok: false, reason: "", nudges: check.nudges, grammar: report };
+  }
 
   const now = new Date();
   const wasLearned = progress!.status === "LEARNED";
@@ -100,5 +113,5 @@ export async function completeSentence(
   const streak = await touchStreak(user.id);
   const nextSlug = await nextWordSlug(user.id, w.topicTag);
   refresh();
-  return { ok: true, streak, nextSlug };
+  return { ok: true, streak, nextSlug, grammarChecked };
 }

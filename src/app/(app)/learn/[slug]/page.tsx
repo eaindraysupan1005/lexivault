@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/session";
 import { getTopic, sortLabelsFor, topicName } from "@/lib/topics";
 import { UnlockCard } from "@/components/unlock/UnlockCard";
 import { PageSuspense } from "@/components/PageSuspense";
+import { getWordPartners } from "@/lib/partners-source";
 
 export const metadata: Metadata = { title: "Unlock a word", robots: { index: false } };
 
@@ -17,9 +18,10 @@ async function LearnWordPageContent(props: PageProps<"/learn/[slug]">) {
   const user = await requireUser();
   const word = await prisma.word.findUnique({ where: { slug } });
   if (!word) notFound();
-  const [progress, neighbours] = await Promise.all([
+  const [progress, neighbours, partners] = await Promise.all([
     prisma.userWordProgress.findUnique({ where: { userId_wordId: { userId: user.id, wordId: word.id } } }),
     prisma.word.findMany({ where: { topicTag: word.topicTag, id: { not: word.id } }, select: { seedSynonyms: true } }),
+    getWordPartners(word),
   ]);
   const topic = getTopic(word.topicTag);
   const labels = sortLabelsFor(topic?.sortPair ?? "LIKE");
@@ -48,6 +50,7 @@ async function LearnWordPageContent(props: PageProps<"/learn/[slug]">) {
       labels={labels}
       sortQuestion={topic?.sortPair === "AGREE" ? `What's your view on “${word.word}”?` : `How do you feel about “${word.word}”?`}
       chips={chips}
+      partners={partners}
       aiEnabled={Boolean(process.env.ANTHROPIC_API_KEY)}
       progress={
         progress
