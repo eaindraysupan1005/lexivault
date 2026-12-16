@@ -68,9 +68,8 @@ describe("geminiJson", () => {
   it("reports other errors as plain failures", async () => {
     vi.stubEnv("GEMINI_API_KEY", "k");
     vi.stubGlobal("fetch", vi.fn(async () => new Response("bad key", { status: 403 })));
-    const err = await geminiJson("s", "p", {}).catch((e) => e);
-    expect(err).not.toBeInstanceOf(AiBusyError);
-    expect(err.message).toBe("Gemini answered 403");
+    await expect(geminiJson("s", "p", {})).rejects.toThrow("Gemini answered 403");
+    await expect(geminiJson("s", "p", {})).rejects.not.toBeInstanceOf(AiBusyError);
   });
 });
 
