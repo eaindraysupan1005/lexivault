@@ -57,6 +57,12 @@ Rules:
 - When a CSV word already exists, the existing definition, topic, register, collocations and word family are kept; the CSV only adds an example sentence and new synonyms.
 - A new topic needs an entry in `TOPICS` in `src/lib/topics.ts` (name, emoji, and whether it's sorted Love/Dislike or Agree/Disagree).
 
+## Studio generation with Gemini
+
+Mind maps and mind palaces are made with Google Gemini whenever `GEMINI_API_KEY` is set (a key from [Google AI Studio](https://aistudio.google.com)); without it they fall back to Claude with `ANTHROPIC_API_KEY`. `GEMINI_MODEL` picks the model (default `gemini-3.8-flash`), shared with the grammar check. The key is read from the environment and sent in a request header, never in the URL (`src/lib/studio-gemini.ts`, `src/lib/studio-ai.ts`).
+
+When Gemini says the key has reached its rate or daily limit (HTTP 429), or the model is overloaded (503), the learner sees "try again later", nothing is saved and the attempt doesn't count towards their 10 daily generations. The site uses one key. For more capacity, turn on billing for that key's Google Cloud project.
+
 ## Accounts and passwords
 
 People sign up at `/signup` with an email and a password (8–72 characters, stored as a bcrypt hash). Google sign-in also shows when it's configured. Sessions are signed cookies (JWT).

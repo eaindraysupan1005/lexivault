@@ -14,6 +14,7 @@ const ERRORS: Record<string, string> = {
   FORMAT: "The AI returned something we couldn't use. Nothing was saved and it didn't count towards your limit. Try again.",
   SIZE: `Pick between ${MIN} and ${MAX} words from your vault.`,
   NOT_CONFIGURED: "AI generation isn't set up on this site yet.",
+  BUSY: "The AI service is at its limit right now. Please try again later. Nothing was saved and it didn't count towards your limit.",
   FAILED: "Generation failed. Try again in a moment.",
 };
 
