@@ -1,8 +1,11 @@
 import { distance } from "fastest-levenshtein";
 import type { SortLabel } from "./topics";
+import { matchesPartners, type PartnerLists } from "./partners";
 
 export type Sentiment = "POSITIVE" | "NEGATIVE" | "NEUTRAL";
 export type Check = { ok: boolean; verified: boolean; reason?: string };
+/** "seed": in the word's hand-made list. "corpus": the pairing is common in real English (Datamuse / Google Books Ngrams). */
+export type CollocationCheck = Check & { source?: "seed" | "corpus" };
 export type SentenceNudge = "NO_PERSONAL" | "LOOKS_LIKE_DEFINITION";
 export type SentenceCheck = { ok: boolean; nudges: SentenceNudge[]; reason?: string };
 
@@ -77,7 +80,7 @@ export function checkSynonym(input: string, word: string, seeds: string[]): Chec
   return { ok: true, verified };
 }
 
-export function checkCollocation(input: string, forms: string[], seeds: string[]): Check {
+export function checkCollocation(input: string, forms: string[], seeds: string[], corpus?: PartnerLists): CollocationCheck {
   const s = normalize(input);
   if (!s) return { ok: false, verified: false, reason: "Enter a collocation." };
   if (s.length > MAX_COLLOCATION) return { ok: false, verified: false, reason: `Keep the collocation under ${MAX_COLLOCATION} characters.` };
@@ -85,8 +88,9 @@ export function checkCollocation(input: string, forms: string[], seeds: string[]
   const words = tokens(s);
   const partners = words.filter((w) => !forms.includes(w));
   if (partners.length === 0) return { ok: false, verified: false, reason: "Add a partner word (e.g. a verb, adjective or preposition)." };
-  const verified = seeds.some((seed) => normalize(seed) === s);
-  return { ok: true, verified };
+  if (seeds.some((seed) => normalize(seed) === s)) return { ok: true, verified: true, source: "seed" };
+  if (corpus && matchesPartners(s, forms, corpus)) return { ok: true, verified: true, source: "corpus" };
+  return { ok: true, verified: false };
 }
 
 const PERSONAL = new Set(["i", "i'm", "i've", "i'd", "i'll", "my", "me", "mine", "myself", "we", "we're", "our", "ours", "us"]);

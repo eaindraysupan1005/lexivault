@@ -52,6 +52,7 @@ describe("checkCollocation", () => {
     expect(checkCollocation("Sustainable Development", ["sustainable"], ["sustainable development"])).toEqual({
       ok: true,
       verified: true,
+      source: "seed",
     });
   });
   it("needs a partner word and the target", () => {
